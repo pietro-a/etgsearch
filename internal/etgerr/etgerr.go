@@ -1,0 +1,14 @@
+package etgerr
+
+import "github.com/go-faster/errors"
+
+var (
+	ErrMethodNotImplemented  = errors.New("method not implemented")
+	ErrUnexpectedMsgListType = errors.New("unexpected messages list type")
+	ErrUnexpectedMessageType = errors.New("unexpected message type")
+	ErrUnexpectedPeerType    = errors.New("unexpected peer type")
+	ErrPeerNotFound          = errors.New("peer not found")
+	ErrNoAccessHash          = errors.New("access hash not set")
+	ErrUnsupportedAuthType   = errors.New("unsupported auth type")
+	ErrInvalidPhoneNumber    = errors.New("invalid phone number format")
+)
