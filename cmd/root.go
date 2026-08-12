@@ -17,9 +17,10 @@ const (
 var logger *slog.Logger
 
 var rootCmd = &cobra.Command{
-	Use:     "etgsearch",
-	Short:   "Extended Telegram search",
-	Version: version.GetVersion(),
+	Use:           "etgsearch",
+	Short:         "Extended Telegram search",
+	Version:       version.GetVersion(),
+	SilenceErrors: true,
 
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		return config.LoadConfig(cmd.Flags())
