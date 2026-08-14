@@ -10,10 +10,17 @@ type SearchFloodInfo struct {
 	StarsAmount int64
 }
 
+type MessageRef struct {
+	ID        int   `json:"id"`
+	ChannelID int64 `json:"channelId"`
+}
+
 type Message struct {
-	ID        int       `json:"id"`
-	ChannelID int64     `json:"channelId"`
-	Channel   *Peer     `json:"channel,omitempty"`
-	Date      time.Time `json:"date"`
-	Message   string    `json:"message"`
+	ID            int           `json:"id"`
+	ChannelID     int64         `json:"channelId"`
+	Channel       *Peer         `json:"channel,omitempty"`
+	Date          time.Time     `json:"date"`
+	Message       string        `json:"message"`
+	ForwardedFrom *MessageRef   `json:"forwardedFrom,omitempty"`
+	Forwarders    *[]MessageRef `json:"forwarders,omitempty"`
 }

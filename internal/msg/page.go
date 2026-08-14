@@ -33,6 +33,22 @@ func parseMsg(item *tg.Message) *Message {
 		m.ChannelID = peerID.GetChannelID()
 	}
 
+	if fwd, ok := item.GetFwdFrom(); ok {
+		var channelID int64
+		if rawFrom, ok := fwd.GetFromID(); ok {
+			switch from := rawFrom.(type) {
+			case *tg.PeerChannel:
+				channelID = from.GetChannelID()
+			}
+		}
+		if id, ok := fwd.GetChannelPost(); ok {
+			m.ForwardedFrom = &MessageRef{
+				ID:        id,
+				ChannelID: channelID,
+			}
+		}
+	}
+
 	return m
 }
 
@@ -147,6 +163,8 @@ func NewPage(raw tg.MessagesMessagesClass, logger *slog.Logger) (*Page, error) {
 		return nil, err
 	}
 
+	// b, _ := json.Marshal(ml)
+	// fmt.Fprintln(os.Stderr, string(b))
 	page.Messages = make([]*Message, 0, len(ml))
 	for _, m := range ml {
 		switch mp := m.(type) {
