@@ -21,6 +21,7 @@ type Message struct {
 	Channel       *Peer         `json:"channel,omitempty"`
 	Date          time.Time     `json:"date"`
 	Message       string        `json:"message"`
+	Views         int           `json:"views"`
 	ForwardedFrom *MessageRef   `json:"forwardedFrom,omitempty"`
 	Forwarders    *[]MessageRef `json:"forwarders,omitempty"`
 }

@@ -65,8 +65,10 @@ Usage:
 
 Flags:
   -h, --help            help for search
+      --order string    sorting order, "asc" and "desc" are now supported (default "asc")
   -o, --output string   output format, "plain" and "json" are now supported (default "plain")
       --page-size int   page size (default 10)
+  -s, --sort string     sorting, "date", "views" and "forwards" are now supported (default "date")
 
 Global Flags:
       --app-hash string    app hash

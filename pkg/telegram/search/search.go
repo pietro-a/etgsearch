@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"maps"
-	"slices"
 	"strings"
 
 	"github.com/gotd/td/tg"
@@ -103,10 +102,6 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 		}
 	}
 	msgList = dedup.DedupMessages(msgList)
-
-	slices.SortFunc(msgList, func(a, b *msg.Message) int {
-		return a.Date.Compare(b.Date)
-	})
 
 	return msgList, nil
 }

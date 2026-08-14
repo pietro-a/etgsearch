@@ -27,6 +27,9 @@ func parseMsg(item *tg.Message) *Message {
 	m.ID = item.GetID()
 	m.Date = time.Unix(int64(item.GetDate()), 0).UTC()
 	m.Message = item.GetMessage()
+	if views, ok := item.GetViews(); ok {
+		m.Views = views
+	}
 	rawPeerID := item.GetPeerID()
 	switch peerID := rawPeerID.(type) {
 	case *tg.PeerChannel:
@@ -163,8 +166,6 @@ func NewPage(raw tg.MessagesMessagesClass, logger *slog.Logger) (*Page, error) {
 		return nil, err
 	}
 
-	// b, _ := json.Marshal(ml)
-	// fmt.Fprintln(os.Stderr, string(b))
 	page.Messages = make([]*Message, 0, len(ml))
 	for _, m := range ml {
 		switch mp := m.(type) {

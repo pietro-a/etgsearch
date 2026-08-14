@@ -8,6 +8,7 @@ import (
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/pietro-a/etgsearch/pkg/render"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search"
+	"github.com/pietro-a/etgsearch/pkg/telegram/search/sort"
 	"github.com/spf13/cobra"
 )
 
@@ -24,6 +25,35 @@ var searchCmd = &cobra.Command{
 			return err
 		}
 
+		of, err := cmd.Flags().GetString("output")
+		if err != nil {
+			return err
+		}
+		of = strings.ToLower(of)
+		switch of {
+		case "plain":
+		case "json":
+		default:
+			return etgerr.ErrUnsupportedOutputFormat
+		}
+
+		sortingStr, err := cmd.Flags().GetString("sort")
+		if err != nil {
+			return err
+		}
+		sorting, err := sort.NewSortingType(sortingStr)
+		if err != nil {
+			return err
+		}
+		orderStr, err := cmd.Flags().GetString("order")
+		if err != nil {
+			return err
+		}
+		order, err := sort.NewSortingOrderType(orderStr)
+		if err != nil {
+			return err
+		}
+
 		pageSize, err := cmd.Flags().GetInt("page-size")
 		if err != nil || pageSize <= 0 {
 			return errors.Wrap(err, etgerr.ErrInvalidPageSize.Error())
@@ -36,10 +66,8 @@ var searchCmd = &cobra.Command{
 			return err
 		}
 
-		of, err := cmd.Flags().GetString("output")
-		if err != nil {
-			return err
-		}
+		sort.SortMessages(msgList, sorting, order)
+
 		switch strings.ToLower(of) {
 		case "plain":
 			render.RenderAsMessageList(msgList, pageSize)
@@ -47,8 +75,6 @@ var searchCmd = &cobra.Command{
 			if err := render.RenderAsJSON(msgList); err != nil {
 				return errors.Wrap(err, etgerr.ErrOutput.Error())
 			}
-		default:
-			return etgerr.ErrUnsupportedOutputFormat
 		}
 
 		return nil
@@ -58,5 +84,7 @@ var searchCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(searchCmd)
 	searchCmd.Flags().StringP("output", "o", "plain", "output format, \"plain\" and \"json\" are now supported")
+	searchCmd.Flags().StringP("sort", "s", "date", "sorting, \"date\", \"views\" and \"forwards\" are now supported")
+	searchCmd.Flags().String("order", "asc", "sorting order, \"asc\" and \"desc\" are now supported")
 	searchCmd.Flags().Int("page-size", render.DefaultPageSize, "page size")
 }
