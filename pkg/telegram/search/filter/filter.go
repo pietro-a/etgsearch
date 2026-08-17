@@ -6,11 +6,11 @@ type Filter interface {
 	Filter(msg *msg.Message) *msg.Message
 }
 
-func FilterMessages(srcList []*msg.Message, filter Filter) []*msg.Message {
+func FilterMessages(srcList []*msg.Message, f Filter) []*msg.Message {
 	dst := make([]*msg.Message, 0, len(srcList))
 
 	for _, m := range srcList {
-		fm := filter.Filter(m)
+		fm := f.Filter(m)
 		if fm == nil {
 			continue
 		}

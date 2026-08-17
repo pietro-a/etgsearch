@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/go-faster/errors"
+	"github.com/pietro-a/etgsearch/internal/msg"
 	"github.com/pietro-a/etgsearch/pkg/config"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/pietro-a/etgsearch/pkg/render"
@@ -63,9 +64,36 @@ var searchCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		mediaFilterStr, err := cmd.Flags().GetStringSlice("media")
+		if err != nil {
+			return err
+		}
+		mediaFilter := make([]msg.MediaType, 0, len(mediaFilterStr))
+		for _, ms := range mediaFilterStr {
+			m, err := msg.NewMediaType(ms)
+			if err != nil {
+				return err
+			}
+			mediaFilter = append(mediaFilter, m)
+		}
+		var mediaFilterInc bool
+		mediaFilterIncStr, err := cmd.Flags().GetString("media-mode")
+		if err != nil {
+			return err
+		}
+		switch mediaFilterIncStr {
+		case "include":
+			mediaFilterInc = true
+		case "exclude":
+			mediaFilterInc = false
+		default:
+			return etgerr.ErrUnsupportedMediaFilterMode
+		}
 		searchData := &search.SearchData{
-			Hashtag:   args,
-			Blacklist: blacklist,
+			Hashtag:        args,
+			Blacklist:      blacklist,
+			MediaFilter:    mediaFilter,
+			MediaFilterInc: mediaFilterInc,
 		}
 		msgList, err := search.Search(searchData, sessionName, logger)
 		if err != nil {
@@ -89,9 +117,11 @@ var searchCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(searchCmd)
-	searchCmd.Flags().StringP("output", "o", "plain", "output format, \"plain\" and \"json\" are now supported")
-	searchCmd.Flags().StringP("sort", "s", "date", "sorting, \"date\", \"views\" and \"forwards\" are now supported")
-	searchCmd.Flags().String("order", "asc", "sorting order, \"asc\" and \"desc\" are now supported")
+	searchCmd.Flags().StringP("output", "o", "plain", "output format: \"plain\", or \"json\"")
+	searchCmd.Flags().StringP("sort", "s", "date", "sorting: \"date\", \"views\", or \"forwards\"")
+	searchCmd.Flags().String("order", "asc", "sorting order: \"asc\" or \"desc\"")
 	searchCmd.Flags().StringSlice("blacklist", []string{}, "blacklist channels")
+	searchCmd.Flags().StringSlice("media", []string{}, "filter media types: \"photo\", \"image\", \"video\", \"audio\", \"voice\", and \"document\"")
+	searchCmd.Flags().String("media-mode", "include", "media filter mode: \"include\" or \"exclude\"")
 	searchCmd.Flags().Int("page-size", render.DefaultPageSize, "page size")
 }

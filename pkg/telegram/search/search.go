@@ -20,8 +20,10 @@ const (
 )
 
 type SearchData struct {
-	Hashtag   []string
-	Blacklist []string
+	Hashtag        []string
+	Blacklist      []string
+	MediaFilter    []msg.MediaType
+	MediaFilterInc bool
 }
 
 type telegramAPI interface {
@@ -55,7 +57,7 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 		reqSearch := new(tg.ChannelsSearchPostsRequest)
 		reqSearch.Limit = DefaultLimit
 		reqSearch.OffsetPeer = &tg.InputPeerEmpty{}
-		reqSearch.SetHashtag(strings.TrimLeft(hashtag, "#"))
+		reqSearch.SetHashtag(strings.TrimPrefix(strings.ToLower(hashtag), "#"))
 
 		for {
 			res, err := api.ChannelsSearchPosts(ctx, reqSearch)
@@ -118,6 +120,9 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 
 	blacklistFilter := filter.NewBlacklistFilter(searchData.Blacklist, channels)
 	msgList = filter.FilterMessages(msgList, blacklistFilter)
+
+	mediaFilter := filter.NewMediaFilter(searchData.MediaFilter, searchData.MediaFilterInc)
+	msgList = filter.FilterMessages(msgList, mediaFilter)
 
 	return msgList, nil
 }

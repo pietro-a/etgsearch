@@ -10,5 +10,6 @@ var (
 	ErrPeerNotFound          = errors.New("peer not found")
 	ErrNoAccessHash          = errors.New("access hash not set")
 	ErrUnsupportedAuthType   = errors.New("unsupported auth type")
+	ErrUnsupportedMediaType  = errors.New("unsupported media type")
 	ErrInvalidPhoneNumber    = errors.New("invalid phone number format")
 )

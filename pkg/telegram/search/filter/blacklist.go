@@ -21,7 +21,7 @@ func NewBlacklistFilter(blacklist []string, channels map[int64]*msg.Peer) *Black
 	}
 	res.blacklist = make(map[int64]struct{})
 	for _, ch := range blacklist {
-		if id, ok := channelNames[strings.TrimLeft(ch, "@")]; ok {
+		if id, ok := channelNames[strings.TrimPrefix(strings.ToLower(ch), "@")]; ok {
 			res.blacklist[id] = struct{}{}
 		}
 	}

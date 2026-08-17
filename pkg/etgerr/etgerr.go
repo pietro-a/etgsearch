@@ -13,4 +13,5 @@ var (
 	ErrUnsupportedSortingType      = errors.New("unsupported sorting type")
 	ErrUnsupportedSortingOrderType = errors.New("unsupported sorting order type")
 	ErrUnsupportedChannelType      = errors.New("unsupported channel type")
+	ErrUnsupportedMediaFilterMode  = errors.New("unsupported media filter mode")
 )

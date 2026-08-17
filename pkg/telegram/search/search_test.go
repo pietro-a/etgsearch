@@ -415,7 +415,7 @@ func TestSearchChannelInfo(t *testing.T) {
 
 	if got, want := messages[0].Channel.Username, channelUsername; *got != want {
 		t.Errorf(
-			"messages[0].Channel.Username = %q, want %q",
+			"messages[0].Channel.Username = %v, want %v",
 			got,
 			want,
 		)

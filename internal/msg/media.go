@@ -1,7 +1,10 @@
 package msg
 
 import (
+	"strings"
 	"time"
+
+	"github.com/pietro-a/etgsearch/internal/etgerr"
 )
 
 type MediaType string
@@ -40,4 +43,23 @@ type Media struct {
 	Title     *string `json:"title,omitempty"`
 
 	Access MediaAccess `json:"access"`
+}
+
+func NewMediaType(s string) (MediaType, error) {
+	switch strings.ToLower(s) {
+	case "photo":
+		return MediaPhoto, nil
+	case "image":
+		return MediaImage, nil
+	case "video":
+		return MediaVideo, nil
+	case "audio":
+		return MediaAudio, nil
+	case "voice":
+		return MediaVoice, nil
+	case "document":
+		return MediaDocument, nil
+	default:
+		return UnknownMedia, etgerr.ErrUnsupportedMediaType
+	}
 }
