@@ -218,7 +218,7 @@ func parseChannel(item *tg.Channel) *msg.Peer {
 	title := item.GetTitle()
 	res.Title = &title
 	if userName, ok := item.GetUsername(); ok {
-		res.Username = userName
+		res.Username = &userName
 	}
 
 	if accessHash, ok := item.GetAccessHash(); ok {
@@ -228,6 +228,7 @@ func parseChannel(item *tg.Channel) *msg.Peer {
 	photoRaw := item.GetPhoto()
 	switch photo := photoRaw.(type) {
 	case *tg.ChatPhoto:
+		res.Photo = new(msg.ProfilePhoto)
 		res.Photo.HasVideo = photo.GetHasVideo()
 		if strippedThumb, ok := photo.GetStrippedThumb(); ok {
 			res.Photo.StrippedThumb = strippedThumb
@@ -253,12 +254,13 @@ func parseUser(item *tg.User) *msg.Peer {
 		res.Name.LastName = lastName
 	}
 	if username, ok := item.GetUsername(); ok {
-		res.Username = username
+		res.Username = &username
 	}
 
 	if photoRaw, ok := item.GetPhoto(); ok {
 		switch photo := photoRaw.(type) {
 		case *tg.UserProfilePhoto:
+			res.Photo = new(msg.ProfilePhoto)
 			res.Photo.HasVideo = photo.GetHasVideo()
 			if strippedThumb, ok := photo.GetStrippedThumb(); ok {
 				res.Photo.StrippedThumb = strippedThumb

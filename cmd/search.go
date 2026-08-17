@@ -58,8 +58,14 @@ var searchCmd = &cobra.Command{
 		if err != nil || pageSize <= 0 {
 			return errors.Wrap(err, etgerr.ErrInvalidPageSize.Error())
 		}
+
+		blacklist, err := cmd.Flags().GetStringSlice("blacklist")
+		if err != nil {
+			return err
+		}
 		searchData := &search.SearchData{
-			Hashtag: args,
+			Hashtag:   args,
+			Blacklist: blacklist,
 		}
 		msgList, err := search.Search(searchData, sessionName, logger)
 		if err != nil {
@@ -86,5 +92,6 @@ func init() {
 	searchCmd.Flags().StringP("output", "o", "plain", "output format, \"plain\" and \"json\" are now supported")
 	searchCmd.Flags().StringP("sort", "s", "date", "sorting, \"date\", \"views\" and \"forwards\" are now supported")
 	searchCmd.Flags().String("order", "asc", "sorting order, \"asc\" and \"desc\" are now supported")
+	searchCmd.Flags().StringSlice("blacklist", []string{}, "blacklist channels")
 	searchCmd.Flags().Int("page-size", render.DefaultPageSize, "page size")
 }

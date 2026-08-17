@@ -12,6 +12,7 @@ import (
 	msg_search "github.com/pietro-a/etgsearch/internal/msg/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/dedup"
+	"github.com/pietro-a/etgsearch/pkg/telegram/search/filter"
 )
 
 const (
@@ -19,7 +20,8 @@ const (
 )
 
 type SearchData struct {
-	Hashtag []string
+	Hashtag   []string
+	Blacklist []string
 }
 
 type telegramAPI interface {
@@ -113,6 +115,9 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 		}
 	}
 	msgList = dedup.DedupMessages(msgList)
+
+	blacklistFilter := filter.NewBlacklistFilter(searchData.Blacklist, channels)
+	msgList = filter.FilterMessages(msgList, blacklistFilter)
 
 	return msgList, nil
 }

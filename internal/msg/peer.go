@@ -13,9 +13,9 @@ type Name struct {
 }
 
 type Peer struct {
-	Username   string       `json:"username"`
-	Name       *Name        `json:"name,omitempty"`
-	Title      *string      `json:"title,omitempty"`
-	Photo      ProfilePhoto `json:"profilePhoto"`
-	AccessHash int64        `json:"-"`
+	Username   *string       `json:"username,omitempty"`
+	Name       *Name         `json:"name,omitempty"`
+	Title      *string       `json:"title,omitempty"`
+	Photo      *ProfilePhoto `json:"profilePhoto,omitempty"`
+	AccessHash int64         `json:"-"`
 }
