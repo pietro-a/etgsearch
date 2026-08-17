@@ -9,15 +9,32 @@ import (
 
 	"github.com/pietro-a/etgsearch/internal/ansiterm"
 	"github.com/pietro-a/etgsearch/internal/msg"
+	"github.com/pietro-a/etgsearch/internal/util"
 )
 
 const (
 	DefaultPageSize = 10 // Page size used for pagination
 )
 
+const (
+	msgDimSizeTpl  = "%vx%v, %.2f MB"
+	msgDimTpl      = "%vx%v"
+	msgSizeTpl     = "%.2f MB"
+	msgPhotoTpl    = "Photo: %v"
+	msgGalleryTpl  = "Photos: %v (%v)"
+	msgImageTpl    = "Image: %v"
+	msgVideoTpl    = "Video: %v (%v)"
+	msgAudioTpl    = "Audio: %v (%v)"
+	msgVoiceTpl    = "Voice message: %v (%v)"
+	msgDocumentTpl = "Document: %v (%v)"
+
+	msgUnknownMimeType = "unknown"
+)
+
 var (
 	msgDateTpl    = "\u252c" + strings.Repeat("\u2500", 4) + "\u2524 " + ansiterm.Bold + "%v" + ansiterm.Reset + " \u251c" + strings.Repeat("\u2500", 50) + "\n"
-	msgChannelTpl = "\u2514\u2500 %v\n\n"
+	msgChannelTpl = "\u2514\u2500 %v\n"
+	msgMediaTpl   = ansiterm.Inverted + " %v " + ansiterm.Reset + "\n\n"
 	msgPageTpl    = "\u2514" + strings.Repeat("\u2500", 3) + ansiterm.Inverted + " Page %v / %v " + ansiterm.Reset + strings.Repeat("\u2500", 3) +
 		ansiterm.Inverted + " Press Space to continue, q to quit " + ansiterm.Reset + strings.Repeat("\u2500", 3) + "\n"
 )
@@ -39,13 +56,65 @@ msgListDone:
 			if midx >= len(msgList) {
 				break msgListDone
 			}
-			msg := msgList[midx]
-			fmt.Printf(msgDateTpl, msg.Date.Local().Format(time.DateTime))
-			ct := fmt.Sprintf("%v", msg.ChannelID)
-			if msg.Channel != nil {
-				ct = fmt.Sprintf("[@%v] %v", msg.Channel.Username, msg.Channel.Title)
+			message := msgList[midx]
+			fmt.Printf(msgDateTpl, message.Date.Local().Format(time.DateTime))
+			ct := fmt.Sprintf("%v", message.ChannelID)
+			if channel := message.Channel; channel != nil {
+				var title string
+				if channel.Title != nil {
+					title = *channel.Title
+				}
+				ct = fmt.Sprintf("[@%v] %v", channel.Username, title)
 			}
 			fmt.Printf(msgChannelTpl, ct)
+			if media := message.Media; media != nil && len(*media) > 0 {
+				var mediaStr string
+				switch (*media)[0].Type {
+				case msg.MediaPhoto:
+					if len(*media) == 1 {
+						var sizeStr string
+						sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+						mediaStr = fmt.Sprintf(msgPhotoTpl, sizeStr)
+					} else {
+						sizeList := make([]string, 0, len(*media))
+						for _, m := range *media {
+							var sizeStr string
+							sizeStr = fmt.Sprintf(msgDimTpl, util.GetPtr(m.Width), util.GetPtr(m.Height))
+							sizeList = append(sizeList, sizeStr)
+						}
+						mediaStr = fmt.Sprintf(msgGalleryTpl, len(*media), strings.Join(sizeList, ", "))
+					}
+				case msg.MediaImage:
+					var sizeStr string
+					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					mediaStr = fmt.Sprintf(msgImageTpl, sizeStr)
+				case msg.MediaVideo:
+					var sizeStr string
+					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					mediaStr = fmt.Sprintf(msgVideoTpl, (*(*media)[0].Duration).String(), sizeStr)
+				case msg.MediaAudio:
+					var sizeStr string
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					mediaStr = fmt.Sprintf(msgAudioTpl, (*(*media)[0].Duration).String(), sizeStr)
+				case msg.MediaVoice:
+					var sizeStr string
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					mediaStr = fmt.Sprintf(msgVoiceTpl, (*(*media)[0].Duration).String(), sizeStr)
+				case msg.MediaDocument:
+					var sizeStr string
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					var mimeType string
+					if (*media)[0].MimeType == nil {
+						mimeType = msgUnknownMimeType
+					} else {
+						mimeType = *(*media)[0].MimeType
+					}
+					mediaStr = fmt.Sprintf(msgDocumentTpl, mimeType, sizeStr)
+				}
+				fmt.Printf(msgMediaTpl, mediaStr)
+			} else {
+				fmt.Println()
+			}
 			fmt.Printf("%v\n\n", msgList[midx].Message)
 		}
 		if !pgDone {

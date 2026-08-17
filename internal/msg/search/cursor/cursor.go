@@ -8,27 +8,21 @@ import (
 	"github.com/pietro-a/etgsearch/internal/etgerr"
 )
 
-type Cursor struct {
+type SearchCursor struct {
 	OffsetRate int
 	OffsetPeer tg.InputPeerClass
 	OffsetId   int
 }
 
-func NewCursor(r *tg.MessagesMessagesSlice, logger *slog.Logger) (*Cursor, error) {
+type ChannelsMap map[int64]*tg.Channel
+
+func NewSearchCursor(r *tg.MessagesMessagesSlice, channels ChannelsMap, logger *slog.Logger) (*SearchCursor, error) {
 	if len(r.Messages) == 0 {
 		return nil, nil
 	}
 
-	cur := new(Cursor)
+	cur := new(SearchCursor)
 	cur.OffsetRate = r.NextRate
-
-	channels := make(map[int64]*tg.Channel, len(r.Chats))
-
-	for _, chat := range r.Chats {
-		if ch, ok := chat.(*tg.Channel); ok {
-			channels[ch.ID] = ch
-		}
-	}
 
 	var peer *tg.PeerChannel
 	var ok bool

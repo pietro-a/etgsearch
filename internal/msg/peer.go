@@ -1,6 +1,6 @@
 package msg
 
-type Photo struct {
+type ProfilePhoto struct {
 	HasVideo      bool   `json:"hasVideo"`
 	StrippedThumb []byte `json:"strippedThumb"`
 	PhotoID       int64  `json:"photoId"`
@@ -13,8 +13,9 @@ type Name struct {
 }
 
 type Peer struct {
-	Username string  `json:"username"`
-	Name     *Name   `json:"name,omitempty"`
-	Title    *string `json:"title,omitempty"`
-	Photo    Photo   `json:"photo"`
+	Username   string       `json:"username"`
+	Name       *Name        `json:"name,omitempty"`
+	Title      *string      `json:"title,omitempty"`
+	Photo      ProfilePhoto `json:"profilePhoto"`
+	AccessHash int64        `json:"-"`
 }

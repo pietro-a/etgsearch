@@ -159,7 +159,7 @@ func (c *ConfigETG) Validate() error {
 		return etgerr.ErrAppHashNotSet
 	}
 
-	if c.AuthType == auth.Unknown {
+	if c.AuthType == auth.UnknownAuth {
 		return etgerr.ErrAuthNotSet
 	}
 

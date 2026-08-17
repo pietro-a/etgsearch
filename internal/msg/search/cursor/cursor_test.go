@@ -8,27 +8,34 @@ import (
 	"github.com/pietro-a/etgsearch/internal/testutil"
 )
 
-func TestNewCursor(t *testing.T) {
+func TestNewSearchCursor(t *testing.T) {
 	const (
-		channelID  int64 = 123456789
-		accessHash int64 = 987654321
-		nextRate         = 54321
-		message1ID       = 200
-		message2ID       = 100
+		channelID       int64 = 123456789
+		accessHash      int64 = 987654321
+		channelUsername       = "test_channel"
+		channelTitle          = "Test Channel"
+		nextRate              = 54321
+		message1ID            = 200
+		message2ID            = 100
 	)
+
+	channel := testutil.TestChannel(
+		channelID,
+		accessHash,
+		channelUsername,
+		channelTitle,
+	)
+	channels := ChannelsMap{channelID: channel}
 
 	raw := &tg.MessagesMessagesSlice{
 		Messages: []tg.MessageClass{
 			testutil.TestMessage(message1ID, 0, channelID, ""),
 			testutil.TestMessage(message2ID, 0, channelID, ""),
 		},
-		Chats: []tg.ChatClass{
-			testutil.TestChannel(channelID, accessHash, "", ""),
-		},
 		NextRate: nextRate,
 	}
 
-	cur, err := NewCursor(raw, testutil.TestLogger())
+	cur, err := NewSearchCursor(raw, channels, testutil.TestLogger())
 	if err != nil {
 		t.Fatalf("NewCursor() error = %v", err)
 	}
@@ -62,17 +69,31 @@ func TestNewCursor(t *testing.T) {
 	}
 }
 
-func TestNewCursorEmptyMessages(t *testing.T) {
+func TestNewSearchCursorEmptyMessages(t *testing.T) {
 	const (
-		nextRate = 12345
+		channelID       int64 = 123456789
+		accessHash      int64 = 987654321
+		channelUsername       = "test_channel"
+		channelTitle          = "Test Channel"
+		nextRate              = 12345
+		message1ID            = 200
+		message2ID            = 100
 	)
+
+	channel := testutil.TestChannel(
+		channelID,
+		accessHash,
+		channelUsername,
+		channelTitle,
+	)
+	channels := ChannelsMap{channelID: channel}
 
 	raw := &tg.MessagesMessagesSlice{
 		Messages: []tg.MessageClass{},
 		NextRate: nextRate,
 	}
 
-	cur, err := NewCursor(raw, testutil.TestLogger())
+	cur, err := NewSearchCursor(raw, channels, testutil.TestLogger())
 	if err != nil {
 		t.Fatalf("NewCursor() error = %v", err)
 	}
@@ -82,11 +103,23 @@ func TestNewCursorEmptyMessages(t *testing.T) {
 	}
 }
 
-func TestNewCursorUnexpectedPeerType(t *testing.T) {
+func TestNewSearchCursorUnexpectedPeerType(t *testing.T) {
 	const (
-		messageID = 100
-		userID    = 123
+		channelID       int64 = 123456789
+		accessHash      int64 = 987654321
+		channelUsername       = "test_channel"
+		channelTitle          = "Test Channel"
+		messageID             = 100
+		userID                = 123
 	)
+
+	channel := testutil.TestChannel(
+		channelID,
+		accessHash,
+		channelUsername,
+		channelTitle,
+	)
+	channels := ChannelsMap{channelID: channel}
 
 	raw := &tg.MessagesMessagesSlice{
 		Messages: []tg.MessageClass{
@@ -99,7 +132,7 @@ func TestNewCursorUnexpectedPeerType(t *testing.T) {
 		},
 	}
 
-	cur, err := NewCursor(raw, testutil.TestLogger())
+	cur, err := NewSearchCursor(raw, channels, testutil.TestLogger())
 
 	if cur != nil {
 		t.Errorf("cursor = %v, want nil", cur)
@@ -114,48 +147,21 @@ func TestNewCursorUnexpectedPeerType(t *testing.T) {
 	}
 }
 
-func TestNewCursorPeerNotFound(t *testing.T) {
+func TestNewSearchCursorNoAccessHash(t *testing.T) {
 	const (
 		channelID int64 = 123456789
-		messageID int   = 100
-	)
-
-	raw := &tg.MessagesMessagesSlice{
-		Messages: []tg.MessageClass{
-			testutil.TestMessage(messageID, 0, channelID, ""),
-		},
-		Chats: []tg.ChatClass{},
-	}
-
-	cur, err := NewCursor(raw, testutil.TestLogger())
-
-	if cur != nil {
-		t.Errorf("cursor = %v, want nil", cur)
-	}
-
-	if err != etgerr.ErrPeerNotFound {
-		t.Errorf(
-			"error = %v, want %v",
-			err,
-			etgerr.ErrPeerNotFound,
-		)
-	}
-}
-
-func TestNewCursorNoAccessHash(t *testing.T) {
-	const (
 		nextRate        = 12345
-		channelID int64 = 123456789
 		messageID int   = 100
 	)
 
 	channel := &tg.Channel{
 		ID: channelID,
 	}
+	channels := ChannelsMap{channelID: channel}
 
 	raw := testutil.TestMessagesSlice(nextRate, channel, testutil.TestMessage(messageID, 0, channelID, ""))
 
-	cur, err := NewCursor(raw, testutil.TestLogger())
+	cur, err := NewSearchCursor(raw, channels, testutil.TestLogger())
 
 	if cur != nil {
 		t.Errorf("cursor = %v, want nil", cur)

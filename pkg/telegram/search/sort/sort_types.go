@@ -6,7 +6,7 @@ import (
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
-type SortingType int64
+type SortingType int
 
 const (
 	UnknownSorting SortingType = iota
@@ -28,7 +28,7 @@ func NewSortingType(s string) (SortingType, error) {
 	}
 }
 
-type SortingOrderType int64
+type SortingOrderType int
 
 const (
 	UnknownSortingOrder SortingOrderType = iota

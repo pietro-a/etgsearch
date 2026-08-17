@@ -6,10 +6,10 @@ import (
 	"github.com/pietro-a/etgsearch/internal/etgerr"
 )
 
-type AuthType int64
+type AuthType int
 
 const (
-	Unknown AuthType = iota
+	UnknownAuth AuthType = iota
 	QR
 	Login
 )
@@ -21,6 +21,6 @@ func NewAuthType(s string) (AuthType, error) {
 	case "login":
 		return Login, nil
 	default:
-		return Unknown, etgerr.ErrUnsupportedAuthType
+		return UnknownAuth, etgerr.ErrUnsupportedAuthType
 	}
 }

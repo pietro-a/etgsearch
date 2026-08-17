@@ -9,6 +9,7 @@ import (
 	"github.com/gotd/td/tg"
 	"github.com/gotd/td/tgerr"
 	"github.com/pietro-a/etgsearch/internal/msg"
+	msg_search "github.com/pietro-a/etgsearch/internal/msg/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/dedup"
 )
@@ -22,10 +23,8 @@ type SearchData struct {
 }
 
 type telegramAPI interface {
-	ChannelsSearchPosts(
-		context.Context,
-		*tg.ChannelsSearchPostsRequest,
-	) (tg.MessagesMessagesClass, error)
+	ChannelsSearchPosts(context.Context, *tg.ChannelsSearchPostsRequest) (tg.MessagesMessagesClass, error)
+	ChannelsGetMessages(context.Context, *tg.ChannelsGetMessagesRequest) (tg.MessagesMessagesClass, error)
 }
 
 func Search(searchData *SearchData, sessionName string, logger *slog.Logger) ([]*msg.Message, error) {
@@ -51,13 +50,13 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 	channels := make(map[int64]*msg.Peer)
 	users := make(map[int64]*msg.Peer)
 	for _, hashtag := range searchData.Hashtag {
-		req := new(tg.ChannelsSearchPostsRequest)
-		req.Limit = DefaultLimit
-		req.OffsetPeer = &tg.InputPeerEmpty{}
-		req.SetHashtag(strings.TrimLeft(hashtag, "#"))
+		reqSearch := new(tg.ChannelsSearchPostsRequest)
+		reqSearch.Limit = DefaultLimit
+		reqSearch.OffsetPeer = &tg.InputPeerEmpty{}
+		reqSearch.SetHashtag(strings.TrimLeft(hashtag, "#"))
 
 		for {
-			res, err := api.ChannelsSearchPosts(ctx, req)
+			res, err := api.ChannelsSearchPosts(ctx, reqSearch)
 			if flood, err := tgerr.FloodWait(ctx, err); err != nil {
 				if flood {
 					continue
@@ -65,7 +64,7 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 				return nil, err
 			}
 
-			page, err := msg.NewPage(res, logger)
+			page, err := msg_search.NewSearchPage(res, logger)
 			if err != nil {
 				return nil, err
 			}
@@ -90,15 +89,27 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 				break
 			}
 
-			req.OffsetRate = page.Cursor.OffsetRate
-			req.OffsetPeer = page.Cursor.OffsetPeer
-			req.OffsetID = page.Cursor.OffsetId
+			reqSearch.OffsetRate = page.Cursor.OffsetRate
+			reqSearch.OffsetPeer = page.Cursor.OffsetPeer
+			reqSearch.OffsetID = page.Cursor.OffsetId
 		}
 	}
 
-	for i := range msgList {
-		if channel, ok := channels[msgList[i].ChannelID]; ok {
-			msgList[i].Channel = channel
+	for i, m := range msgList {
+		channel, ok := channels[m.ChannelID]
+		if !ok {
+			continue
+		}
+		msgList[i].Channel = channel
+
+		if m.Media != nil && len(*m.Media) > 0 && (*m.Media)[0].Type == msg.MediaPhoto && m.GroupedID != 0 {
+			photos, err := getPhotos(ctx, api, m.ID, m.GroupedID, m.ChannelID, channel.AccessHash)
+			if err != nil {
+				return nil, err
+			}
+			if photos != nil {
+				msgList[i].Media = photos
+			}
 		}
 	}
 	msgList = dedup.DedupMessages(msgList)

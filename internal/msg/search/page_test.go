@@ -1,4 +1,4 @@
-package msg
+package search
 
 import (
 	"testing"
@@ -11,19 +11,28 @@ import (
 
 func TestNewPageMessages(t *testing.T) {
 	const (
-		channelID   int64 = 123456789
-		messageID         = 123
-		messageText       = "test message"
+		channelID       int64 = 123456789
+		accessHash      int64 = 987654321
+		channelUsername       = "test_channel"
+		channelTitle          = "Test Channel"
+		messageID             = 123
+		messageText           = "test message"
 	)
 
 	date := time.Unix(1783143215, 0).UTC()
 
+	channel := testutil.TestChannel(
+		channelID,
+		accessHash,
+		channelUsername,
+		channelTitle,
+	)
 	raw := testutil.TestMessages(
-		nil,
+		channel,
 		testutil.TestMessage(messageID, int(date.Unix()), channelID, messageText),
 	)
 
-	page, err := NewPage(raw, testutil.TestLogger())
+	page, err := NewSearchPage(raw, testutil.TestLogger())
 	if err != nil {
 		t.Fatalf("NewPage() error = %v", err)
 	}
@@ -59,6 +68,28 @@ func TestNewPageMessages(t *testing.T) {
 	}
 }
 
+func TestNewSearchPageSkipsMessageWithoutChannel(t *testing.T) {
+	const (
+		channelID   int64 = 123456789
+		messageID         = 123
+		messageText       = "test message"
+	)
+
+	raw := testutil.TestMessages(
+		nil,
+		testutil.TestMessage(messageID, 0, channelID, messageText),
+	)
+
+	page, err := NewSearchPage(raw, testutil.TestLogger())
+	if err != nil {
+		t.Fatalf("NewSearchPage() error = %v", err)
+	}
+
+	if got, want := len(page.Messages), 0; got != want {
+		t.Errorf("len(page.Messages) = %d, want %d", got, want)
+	}
+}
+
 func TestNewPageIgnoresUnsupportedMessages(t *testing.T) {
 	const (
 		emptyMessageID = 123
@@ -72,7 +103,7 @@ func TestNewPageIgnoresUnsupportedMessages(t *testing.T) {
 		testutil.TestMessage(messageID, 0, 0, messageText),
 	)
 
-	page, err := NewPage(raw, testutil.TestLogger())
+	page, err := NewSearchPage(raw, testutil.TestLogger())
 	if err != nil {
 		t.Fatalf("NewPage() error = %v", err)
 	}
@@ -115,7 +146,7 @@ func TestNewPageMessagesSliceCreatesCursor(t *testing.T) {
 		lastMessage,
 	)
 
-	page, err := NewPage(raw, testutil.TestLogger())
+	page, err := NewSearchPage(raw, testutil.TestLogger())
 	if err != nil {
 		t.Fatalf("NewPage() error = %v", err)
 	}
@@ -143,7 +174,7 @@ func TestNewPageUnexpectedMessageListType(t *testing.T) {
 		Chats:    []tg.ChatClass{},
 	}
 
-	page, err := NewPage(raw, testutil.TestLogger())
+	page, err := NewSearchPage(raw, testutil.TestLogger())
 
 	if page != nil {
 		t.Errorf("page = %v, want nil", page)

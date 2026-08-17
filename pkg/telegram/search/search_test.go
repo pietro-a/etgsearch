@@ -21,10 +21,11 @@ type testTelegramAPI struct {
 	calls     int
 }
 
-func (tgApi *testTelegramAPI) ChannelsSearchPosts(
-	ctx context.Context,
-	req *tg.ChannelsSearchPostsRequest,
-) (tg.MessagesMessagesClass, error) {
+func (tgApi *testTelegramAPI) ChannelsGetMessages(ctx context.Context, req *tg.ChannelsGetMessagesRequest) (tg.MessagesMessagesClass, error) {
+	return nil, nil
+}
+
+func (tgApi *testTelegramAPI) ChannelsSearchPosts(ctx context.Context, req *tg.ChannelsSearchPostsRequest) (tg.MessagesMessagesClass, error) {
 	reqCopy := *req
 	tgApi.requests = append(tgApi.requests, &reqCopy)
 
@@ -92,14 +93,15 @@ func TestSearchMultiplePages(t *testing.T) {
 		t.Fatalf("len(messages) = %d, want %d", got, want)
 	}
 
-	if got, want := messages[0].ID, message1ID; got != want {
-		t.Errorf("messages[0].ID = %d, want %d", got, want)
+	gotIDs := make(map[int]bool)
+	for _, m := range messages {
+		gotIDs[m.ID] = true
 	}
-	if got, want := messages[1].ID, message2ID; got != want {
-		t.Errorf("messages[1].ID = %d, want %d", got, want)
-	}
-	if got, want := messages[2].ID, message3ID; got != want {
-		t.Errorf("messages[2].ID = %d, want %d", got, want)
+
+	for _, id := range []int{message1ID, message2ID, message3ID} {
+		if !gotIDs[id] {
+			t.Errorf("message ID %d not found", id)
+		}
 	}
 
 	if got, want := len(api.requests), 2; got != want {
@@ -140,29 +142,47 @@ func TestSearchMultiplePages(t *testing.T) {
 
 func TestSearchMultipleHashtags(t *testing.T) {
 	const (
-		channel1ID   int64 = 1001
-		accessHash1  int64 = 2001
-		channel2ID   int64 = 1002
-		accessHash2  int64 = 2002
-		hashtag1           = "test_hashtag_1"
-		hashtag2           = "test_hashtag_2"
-		message1ID         = 101
-		message1Text       = "message 101"
-		message2ID         = 202
-		message2Text       = "message 202"
+		channel1ID       int64 = 1001
+		accessHash1      int64 = 2001
+		channel1Username       = "test_channel_1"
+		channel1Title          = "Test Channel 1"
+		channel2ID       int64 = 1002
+		accessHash2      int64 = 2002
+		channel2Username       = "test_channel_2"
+		channel2Title          = "Test Channel 2"
+		hashtag1               = "test_hashtag_1"
+		hashtag2               = "test_hashtag_2"
+		message1ID             = 101
+		message1Text           = "message 101"
+		message2ID             = 202
+		message2Text           = "message 202"
+	)
+
+	channel1 := testutil.TestChannel(
+		channel1ID,
+		accessHash1,
+		channel1Username,
+		channel1Title,
+	)
+
+	channel2 := testutil.TestChannel(
+		channel2ID,
+		accessHash2,
+		channel2Username,
+		channel2Title,
 	)
 
 	api := &testTelegramAPI{
 		responses: []tgApiResponse{
 			{
 				result: testutil.TestMessages(
-					nil,
+					channel1,
 					testutil.TestMessage(message1ID, 0, channel1ID, message1Text),
 				),
 			},
 			{
 				result: testutil.TestMessages(
-					nil,
+					channel2,
 					testutil.TestMessage(message2ID, 0, channel2ID, message2Text),
 				),
 			},

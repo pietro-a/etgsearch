@@ -18,10 +18,12 @@ type MessageRef struct {
 type Message struct {
 	ID            int           `json:"id"`
 	ChannelID     int64         `json:"channelId"`
+	GroupedID     int64         `json:"-"`
 	Channel       *Peer         `json:"channel,omitempty"`
 	Date          time.Time     `json:"date"`
 	Message       string        `json:"message"`
 	Views         int           `json:"views"`
 	ForwardedFrom *MessageRef   `json:"forwardedFrom,omitempty"`
 	Forwarders    *[]MessageRef `json:"forwarders,omitempty"`
+	Media         *[]Media      `json:"media,omitempty"`
 }

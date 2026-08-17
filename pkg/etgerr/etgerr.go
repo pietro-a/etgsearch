@@ -12,4 +12,5 @@ var (
 	ErrOutput                      = errors.New("output error")
 	ErrUnsupportedSortingType      = errors.New("unsupported sorting type")
 	ErrUnsupportedSortingOrderType = errors.New("unsupported sorting order type")
+	ErrUnsupportedChannelType      = errors.New("unsupported channel type")
 )
