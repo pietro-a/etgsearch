@@ -8,6 +8,7 @@ var (
 	ErrAppHashNotSet               = errors.New("app hash not set")
 	ErrAuthNotSet                  = errors.New("auth type not set")
 	ErrInvalidPageSize             = errors.New("invalid page size")
+	ErrInvalidDateFormat           = errors.New("invalid date format")
 	ErrUnsupportedOutputFormat     = errors.New("unsupported output format")
 	ErrOutput                      = errors.New("output error")
 	ErrUnsupportedSortingType      = errors.New("unsupported sorting type")

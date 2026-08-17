@@ -65,14 +65,15 @@ Usage:
 
 Flags:
       --blacklist strings   blacklist channels
+      --from string         get messages from date, YYYY-MM-DD
   -h, --help                help for search
-      --media strings       filter media types: "photo", "image", "video", "audio", "voice", and "document"
-      --media-mode string   media filter mode: "include" or "exclude" (default "include")
+      --media strings       filter by media types: "photo", "image", "video", "audio", "voice", and "document"
+      --media-mode string   media filter mode: "include" or "exclude" (default "exclude")
       --order string        sorting order: "asc" or "desc" (default "asc")
   -o, --output string       output format: "plain", or "json" (default "plain")
       --page-size int       page size (default 10)
   -s, --sort string         sorting: "date", "views", or "forwards" (default "date")
-
+      --to string           get messages to date, YYYY-MM-DD
 
 Global Flags:
       --app-hash string    app hash

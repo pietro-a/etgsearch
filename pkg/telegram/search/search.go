@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"maps"
 	"strings"
+	"time"
 
 	"github.com/gotd/td/tg"
 	"github.com/gotd/td/tgerr"
@@ -24,6 +25,8 @@ type SearchData struct {
 	Blacklist      []string
 	MediaFilter    []msg.MediaType
 	MediaFilterInc bool
+	FromDate       *time.Time
+	ToDate         *time.Time
 }
 
 type telegramAPI interface {
@@ -93,6 +96,12 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 				break
 			}
 
+			if searchData.FromDate != nil &&
+				len(page.Messages) > 0 &&
+				page.Messages[len(page.Messages)-1].Date.Before(*searchData.FromDate) {
+				break
+			}
+
 			reqSearch.OffsetRate = page.Cursor.OffsetRate
 			reqSearch.OffsetPeer = page.Cursor.OffsetPeer
 			reqSearch.OffsetID = page.Cursor.OffsetId
@@ -117,6 +126,9 @@ func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger
 		}
 	}
 	msgList = dedup.DedupMessages(msgList)
+
+	dateFilter := filter.NewDateFilter(searchData.FromDate, searchData.ToDate)
+	msgList = filter.FilterMessages(msgList, dateFilter)
 
 	blacklistFilter := filter.NewBlacklistFilter(searchData.Blacklist, channels)
 	msgList = filter.FilterMessages(msgList, blacklistFilter)

@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"regexp"
 	"strings"
+	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/pietro-a/etgsearch/internal/msg"
@@ -11,6 +13,14 @@ import (
 	"github.com/pietro-a/etgsearch/pkg/telegram/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/sort"
 	"github.com/spf13/cobra"
+)
+
+const (
+	dateTpl = `^[0-9]{4}-[01][0-9]-[0-3][0-9]$`
+)
+
+var (
+	reDate = regexp.MustCompile(dateTpl)
 )
 
 var searchCmd = &cobra.Command{
@@ -55,6 +65,38 @@ var searchCmd = &cobra.Command{
 			return err
 		}
 
+		var fromDate, toDate *time.Time
+
+		fromDateStr, err := cmd.Flags().GetString("from")
+		if err != nil {
+			return err
+		}
+		if fromDateStr != "" {
+			if !reDate.MatchString(fromDateStr) {
+				return etgerr.ErrInvalidDateFormat
+			}
+			fromDate = new(time.Time)
+			*fromDate, err = time.Parse(time.DateOnly, fromDateStr)
+			if err != nil {
+				return err
+			}
+		}
+
+		toDateStr, err := cmd.Flags().GetString("to")
+		if err != nil {
+			return err
+		}
+		if toDateStr != "" {
+			if !reDate.MatchString(toDateStr) {
+				return etgerr.ErrInvalidDateFormat
+			}
+			toDate = new(time.Time)
+			*toDate, err = time.Parse(time.DateOnly, toDateStr)
+			if err != nil {
+				return err
+			}
+		}
+
 		pageSize, err := cmd.Flags().GetInt("page-size")
 		if err != nil || pageSize <= 0 {
 			return errors.Wrap(err, etgerr.ErrInvalidPageSize.Error())
@@ -94,6 +136,8 @@ var searchCmd = &cobra.Command{
 			Blacklist:      blacklist,
 			MediaFilter:    mediaFilter,
 			MediaFilterInc: mediaFilterInc,
+			FromDate:       fromDate,
+			ToDate:         toDate,
 		}
 		msgList, err := search.Search(searchData, sessionName, logger)
 		if err != nil {
@@ -121,7 +165,9 @@ func init() {
 	searchCmd.Flags().StringP("sort", "s", "date", "sorting: \"date\", \"views\", or \"forwards\"")
 	searchCmd.Flags().String("order", "asc", "sorting order: \"asc\" or \"desc\"")
 	searchCmd.Flags().StringSlice("blacklist", []string{}, "blacklist channels")
-	searchCmd.Flags().StringSlice("media", []string{}, "filter media types: \"photo\", \"image\", \"video\", \"audio\", \"voice\", and \"document\"")
+	searchCmd.Flags().StringSlice("media", []string{}, "filter by media types: \"photo\", \"image\", \"video\", \"audio\", \"voice\", and \"document\"")
 	searchCmd.Flags().String("media-mode", "exclude", "media filter mode: \"include\" or \"exclude\"")
+	searchCmd.Flags().String("from", "", "get messages from date, YYYY-MM-DD")
+	searchCmd.Flags().String("to", "", "get messages to date, YYYY-MM-DD")
 	searchCmd.Flags().Int("page-size", render.DefaultPageSize, "page size")
 }
