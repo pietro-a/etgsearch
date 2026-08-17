@@ -1,8 +1,10 @@
 package search
 
 import (
+	"crypto/md5"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/gotd/td/tg"
@@ -17,6 +19,12 @@ type SearchPage struct {
 	Users       map[int64]*msg.Peer
 	SearchFlood *msg.SearchFloodInfo
 	Cursor      *cursor.SearchCursor
+}
+
+func hashNormalizedText(s string) [16]byte {
+	s = strings.TrimSpace(s)
+	s = strings.Join(strings.Fields(s), " ")
+	return md5.Sum([]byte(s))
 }
 
 func parseFwd(item *tg.Message) *msg.MessageRef {
@@ -169,6 +177,7 @@ func parseMsg(item *tg.Message) *msg.Message {
 	m.ID = item.GetID()
 	m.Date = time.Unix(int64(item.GetDate()), 0).UTC()
 	m.Message = item.GetMessage()
+	m.TextHash = hashNormalizedText(m.Message)
 	if views, ok := item.GetViews(); ok {
 		m.Views = views
 	}

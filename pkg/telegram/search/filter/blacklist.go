@@ -15,7 +15,7 @@ func NewBlacklistFilter(blacklist []string, channels map[int64]*msg.Peer) *Black
 
 	channelNames := make(map[string]int64)
 	for k, v := range channels {
-		if v.Username != nil {
+		if v != nil && v.Username != nil {
 			channelNames[*v.Username] = k
 		}
 	}

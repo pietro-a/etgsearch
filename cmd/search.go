@@ -122,6 +122,6 @@ func init() {
 	searchCmd.Flags().String("order", "asc", "sorting order: \"asc\" or \"desc\"")
 	searchCmd.Flags().StringSlice("blacklist", []string{}, "blacklist channels")
 	searchCmd.Flags().StringSlice("media", []string{}, "filter media types: \"photo\", \"image\", \"video\", \"audio\", \"voice\", and \"document\"")
-	searchCmd.Flags().String("media-mode", "include", "media filter mode: \"include\" or \"exclude\"")
+	searchCmd.Flags().String("media-mode", "exclude", "media filter mode: \"include\" or \"exclude\"")
 	searchCmd.Flags().Int("page-size", render.DefaultPageSize, "page size")
 }
