@@ -2,6 +2,7 @@ package dedup
 
 import (
 	"testing"
+	"time"
 
 	"github.com/pietro-a/etgsearch/internal/msg"
 )
@@ -10,6 +11,15 @@ func testMsg(id int, channelID int64) *msg.Message {
 	return &msg.Message{
 		ID:        id,
 		ChannelID: channelID,
+	}
+}
+
+func testMsgTextHash(id int, channelID int64, message string, hash [16]byte) *msg.Message {
+	return &msg.Message{
+		ID:        id,
+		ChannelID: channelID,
+		Message:   message,
+		TextHash:  hash,
 	}
 }
 
@@ -89,11 +99,82 @@ func TestDedupMessagesForwardedChain(t *testing.T) {
 	}
 }
 
-func TestDedupMessagesNoForwarders(t *testing.T) {
-	const channelID int64 = 100
+func TestDedupMessagesNoTextHash(t *testing.T) {
+	const (
+		channelID    int64 = 100
+		message1ID         = 101
+		message2ID         = 102
+		message1Text       = "message 1"
+		message2Text       = "message 2"
+	)
 
-	a := testMsg(1, channelID)
-	b := testMsg(2, channelID)
+	a := testMsgTextHash(message1ID, channelID, message1Text, [16]byte{})
+	b := testMsgTextHash(message2ID, channelID, message2Text, [16]byte{})
+
+	got := DedupMessages([]*msg.Message{a, b})
+
+	if len(got) != 2 {
+		t.Fatalf("len(result) = %d, want 2", len(got))
+	}
+
+	for _, m := range got {
+		if m.Forwarders != nil {
+			t.Errorf("message %d has unexpected Forwarders: %v",
+				m.ID, *m.Forwarders)
+		}
+	}
+}
+
+func TestDedupMessagesSimilar(t *testing.T) {
+	const (
+		channelID   int64 = 100
+		message1ID        = 101
+		message2ID        = 102
+		messageText       = "message 1"
+	)
+
+	a := testMsgTextHash(message1ID, channelID, messageText, [16]byte{1})
+	b := testMsgTextHash(message2ID, channelID, messageText, [16]byte{1})
+	a.Date = time.Unix(1000, 0)
+	b.Date = time.Unix(2000, 0)
+
+	got := DedupMessages([]*msg.Message{a, b})
+
+	if len(got) != 1 {
+		t.Fatalf("len(result) = %d, want 1", len(got))
+	}
+
+	if got[0].ID != message1ID {
+		t.Errorf("result.ID = %d, want %d", got[0].ID, message1ID)
+	}
+
+	if got[0].Forwarders == nil {
+		t.Fatal("expected Forwarders")
+	}
+
+	if len(*got[0].Forwarders) != 1 {
+		t.Fatalf("len(Forwarders) = %d, want 1", len(*got[0].Forwarders))
+	}
+
+	if (*got[0].Forwarders)[0].ID != message2ID {
+		t.Errorf("Forwarders[0].ID = %d, want %d",
+			(*got[0].Forwarders)[0].ID, message2ID)
+	}
+}
+
+func TestDedupMessagesSimilarSameDate(t *testing.T) {
+	const (
+		channelID   int64 = 100
+		message1ID        = 101
+		message2ID        = 102
+		messageText       = "message 1"
+	)
+
+	a := testMsgTextHash(message1ID, channelID, messageText, [16]byte{1})
+	b := testMsgTextHash(message2ID, channelID, messageText, [16]byte{1})
+
+	a.Date = time.Unix(1000, 0)
+	b.Date = time.Unix(1000, 0)
 
 	got := DedupMessages([]*msg.Message{a, b})
 

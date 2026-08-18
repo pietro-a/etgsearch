@@ -16,6 +16,9 @@ type dedupMsg struct {
 const mediaDurationDelta = 2 * time.Second
 
 func textDup(a, b *msg.Message) bool {
+	if a.TextHash == [16]byte{} || b.TextHash == [16]byte{} {
+		return false
+	}
 	return a.TextHash == b.TextHash
 }
 
@@ -110,7 +113,7 @@ func (d dedupMsg) dedupSimilar(k msg.MessageRef, m *msg.Message) {
 		if !textDup(origMsg, m) || !mediaDup(origMsg.Media, m.Media) {
 			continue
 		}
-		if m.Date.Before(origMsg.Date) {
+		if !origMsg.Date.Before(m.Date) {
 			continue
 		}
 
