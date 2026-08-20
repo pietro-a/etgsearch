@@ -44,7 +44,7 @@ func parseMessages(rawMsgList []tg.MessageClass, groupedID int64) *[]msg.Media {
 	return &imagesList
 }
 
-func getPhotos(ctx context.Context, api telegramAPI, messageID int, groupedID, channelID, accessHash int64) (*[]msg.Media, error) {
+func getPhotos(ctx context.Context, api telegramSearchAPI, messageID int, groupedID, channelID, accessHash int64) (*[]msg.Media, error) {
 	reqChannel := new(tg.ChannelsGetMessagesRequest)
 	reqChannel.Channel = &tg.InputChannel{
 		ChannelID:  channelID,

@@ -20,6 +20,7 @@ const (
 	ConfigDirName = "etgsearch"
 
 	DefaultMediaCacheTTL = 90 * 60
+	DefaultMaxMediaSize  = 20 * 1024 * 1024
 )
 
 var (
@@ -35,6 +36,7 @@ type ConfigTelegram struct {
 type ConfigServer struct {
 	AddrPort      netip.AddrPort `mapstructure:"addr"`
 	MediaCacheTTL uint           `mapstructure:"media-cache-ttl"`
+	MaxMediaSize  uint64         `mapstructure:"max-media-size"`
 }
 
 type ConfigETG struct {
@@ -93,6 +95,7 @@ func setupDefaults(v *viper.Viper) {
 
 	v.SetDefault("server.addr", DefaultAddrPort)
 	v.SetDefault("server.media-cache-ttl", DefaultMediaCacheTTL)
+	v.SetDefault("server.max-media-size", DefaultMaxMediaSize)
 }
 
 func setupEnv(v *viper.Viper) {

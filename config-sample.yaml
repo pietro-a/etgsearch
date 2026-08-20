@@ -5,3 +5,4 @@ telegram:
 server:
   addr: 0.0.0.0:8080
   media-cache-ttl: 5400
+  max-media-size: 20971520

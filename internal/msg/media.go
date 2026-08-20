@@ -48,6 +48,11 @@ type Media struct {
 	MediaID uuid.UUID   `json:"-"`
 }
 
+type MediaDownload struct {
+	MimeType string
+	Data     []byte
+}
+
 func NewMediaType(s string) (MediaType, error) {
 	switch strings.ToLower(s) {
 	case "photo":

@@ -29,12 +29,16 @@ type SearchData struct {
 	ToDate         *time.Time
 }
 
-type telegramAPI interface {
+type telegramSearchAPI interface {
 	ChannelsSearchPosts(context.Context, *tg.ChannelsSearchPostsRequest) (tg.MessagesMessagesClass, error)
 	ChannelsGetMessages(context.Context, *tg.ChannelsGetMessagesRequest) (tg.MessagesMessagesClass, error)
 }
 
 func Search(searchData *SearchData, sessionName string, logger *slog.Logger) ([]*msg.Message, error) {
+	if searchData == nil {
+		return nil, nil
+	}
+
 	telegram := telegram.New(sessionName, context.Background(), logger)
 	var msgList []*msg.Message
 
@@ -51,7 +55,7 @@ func Search(searchData *SearchData, sessionName string, logger *slog.Logger) ([]
 	return msgList, nil
 }
 
-func search(ctx context.Context, api telegramAPI, searchData *SearchData, logger *slog.Logger) ([]*msg.Message, error) {
+func search(ctx context.Context, api telegramSearchAPI, searchData *SearchData, logger *slog.Logger) ([]*msg.Message, error) {
 	msgList := make([]*msg.Message, 0, 1000)
 
 	channels := make(map[int64]*msg.Peer)

@@ -23,7 +23,6 @@ type Telegram struct {
 	ctx        context.Context
 	authType   auth.AuthType
 	dispatcher tg.UpdateDispatcher
-	sessionID  string
 	client     *telegram.Client
 }
 

@@ -15,4 +15,7 @@ var (
 	ErrUnsupportedSortingOrderType = errors.New("unsupported sorting order type")
 	ErrUnsupportedChannelType      = errors.New("unsupported channel type")
 	ErrUnsupportedMediaFilterMode  = errors.New("unsupported media filter mode")
+	ErrInvalidMediaSize            = errors.New("invalid media size")
+	ErrMediaTooBig                 = errors.New("media too big to download")
+	ErrUnsupportedMediaType        = errors.New("unsupported media type")
 )

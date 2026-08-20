@@ -5,6 +5,8 @@ go 1.26.3
 require (
 	github.com/awnumar/memguard v0.23.0
 	github.com/go-faster/errors v0.7.1
+	github.com/go-viper/mapstructure/v2 v2.4.0
+	github.com/google/uuid v1.6.0
 	github.com/gotd/log v0.1.0
 	github.com/gotd/td v0.159.0
 	github.com/jellydator/ttlcache/v3 v3.4.1
@@ -36,8 +38,6 @@ require (
 	github.com/go-faster/yaml v0.4.6 // indirect
 	github.com/go-openapi/jsonpointer v0.23.1 // indirect
 	github.com/go-openapi/swag/jsonname v0.26.0 // indirect
-	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
-	github.com/google/uuid v1.6.0 // indirect
 	github.com/gotd/ige v0.2.2 // indirect
 	github.com/gotd/neo v0.1.5 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect

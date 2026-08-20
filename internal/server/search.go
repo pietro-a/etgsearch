@@ -249,8 +249,7 @@ func (srv Server) Search(ctx *echo.Context, params api.SearchParams) error {
 			continue
 		}
 		for _, media := range *message.Media {
-			ctx.Logger().Info("Store", "id", media.MediaID)
-			srv.mediaCache.Cache.Set(media.MediaID, media.Access, ttlcache.DefaultTTL)
+			srv.mediaCache.Cache.Set(media.MediaID, media, ttlcache.DefaultTTL)
 		}
 	}
 

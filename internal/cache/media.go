@@ -9,13 +9,13 @@ import (
 )
 
 type MediaCache struct {
-	Cache *ttlcache.Cache[uuid.UUID, msg.MediaAccess]
+	Cache *ttlcache.Cache[uuid.UUID, msg.Media]
 }
 
 func NewMediaCache(ttl time.Duration) *MediaCache {
 	c := &MediaCache{
 		Cache: ttlcache.New(
-			ttlcache.WithTTL[uuid.UUID, msg.MediaAccess](ttl),
+			ttlcache.WithTTL[uuid.UUID, msg.Media](ttl),
 		),
 	}
 

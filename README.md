@@ -101,3 +101,7 @@ Global Flags:
       --auth-type string   auth mechanism, "qr" and "login" are now supported (default "qr")
       --config string      path to configuration file
 ```
+
+## Swagger
+
+There is Swagger at `/swagger/`, use it to get REST API help.
