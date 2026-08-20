@@ -1,0 +1,303 @@
+openapi: 3.1.0
+
+info:
+  title: ETGSearch API
+  version: 0.1.0
+
+paths:
+  /api/v1/search:
+    get:
+      operationId: search
+      description: Search public Telegram channels
+      parameters:
+        - name: hashtag
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+              default: ""
+        - name: blacklist
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              default: ""
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: media
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/MediaType'
+        - name: mediaMode
+          in: query
+          schema:
+            type: string
+            enum: [include, exclude]
+            default: exclude
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [date, views, forwards]
+            default: date
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Messages'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/media/{id}:
+    get:
+      operationId: getMedia
+      description: Get media file
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MediaId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaAccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      required:
+        - message
+      type: object
+      properties:
+        message:
+          type: string
+
+    MediaId:
+      description: Media ID
+      type: string
+      format: uuid
+
+    MediaType:
+      type: string
+      enum: [photo, image, video, audio, voice, document]
+
+    ProfilePhoto:
+      type: object
+      required:
+      - hasVideo
+      - strippedThumb
+      - photoId
+      - DC
+      properties:
+        hasVideo:
+          type: boolean
+        strippedThumb:
+          type: string
+          format: byte
+        photoId:
+          type: integer
+          format: int64
+        DC:
+          type: integer
+          format: int32
+          minimum: 0
+
+    Name:
+      type: object
+      required:
+      - firstName
+      - lastName
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+
+    Peer:
+      type: object
+      properties:
+        username:
+          type: string
+        name:
+          $ref: '#/components/schemas/Name'
+        title:
+          type: string
+        profilePhoto:
+          $ref: '#/components/schemas/ProfilePhoto'
+
+    MediaAccess:
+      type: object
+      required:
+      - id
+      - accessHash
+      - fileReference
+      - DC
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 0
+        accessHash:
+          type: integer
+          format: int64
+        fileReference:
+          type: string
+          format: byte
+        DC:
+          type: integer
+          format: int32
+        thumbSize:
+          type: string
+
+    Media:
+      type: object
+      required:
+      - type
+      - access
+      properties:
+        type:
+          description: Media type
+          $ref: '#/components/schemas/MediaType'
+        mimeType:
+          description: MIME type
+          type: string
+        size:
+          description: Size in bytes
+          type: integer
+          format: int64
+        filename:
+          description: Filename
+          type: string
+        width:
+          description: Width
+          type: integer
+          format: int32
+        height:
+          description: Height
+          type: integer
+          format: int32
+        duration:
+          description: Duration in seconds
+          type: number
+          format: double
+        videoCodec:
+          description: Video codec
+          type: string
+        performer:
+          description: Performer
+          type: string
+        title:
+          description: Title
+          type: string
+        mediaId:
+          $ref: '#/components/schemas/MediaId'
+
+    MessageRef:
+      type: object
+      required:
+      - id
+      - channelId
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 0
+        channelId:
+          type: integer
+          format: int64
+          minimum: 0
+
+    Message:
+      type: object
+      required:
+      - id
+      - channelId
+      - date
+      - message
+      - views
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 0
+        channelId:
+          type: integer
+          format: int64
+          minimum: 0
+        channel:
+          $ref: '#/components/schemas/Peer'
+        date:
+          type: string
+          format: date-time
+        message:
+          type: string
+        views:
+          type: integer
+          format: int32
+          minimum: 0
+        forwardedFrom:
+          $ref: '#/components/schemas/MessageRef'
+        forwarders:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageRef'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+      
+    Messages:
+      type: array
+      items:
+        $ref: "#/components/schemas/Message"

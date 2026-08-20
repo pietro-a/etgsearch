@@ -6,7 +6,7 @@ import (
 	"golang.org/x/exp/constraints"
 )
 
-func GetPtr[T constraints.Integer | constraints.Float | time.Duration](v *T) T {
+func GetVal[T constraints.Integer | constraints.Float | time.Duration](v *T) T {
 	if v == nil {
 		return T(0)
 	}

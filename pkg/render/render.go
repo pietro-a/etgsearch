@@ -73,36 +73,36 @@ msgListDone:
 				case msg.MediaPhoto:
 					if len(*media) == 1 {
 						var sizeStr string
-						sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+						sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetVal((*media)[0].Width), util.GetVal((*media)[0].Height), float64(util.GetVal((*media)[0].Size))/1024/1024)
 						mediaStr = fmt.Sprintf(msgPhotoTpl, sizeStr)
 					} else {
 						sizeList := make([]string, 0, len(*media))
 						for _, m := range *media {
 							var sizeStr string
-							sizeStr = fmt.Sprintf(msgDimTpl, util.GetPtr(m.Width), util.GetPtr(m.Height))
+							sizeStr = fmt.Sprintf(msgDimTpl, util.GetVal(m.Width), util.GetVal(m.Height))
 							sizeList = append(sizeList, sizeStr)
 						}
 						mediaStr = fmt.Sprintf(msgGalleryTpl, len(*media), strings.Join(sizeList, ", "))
 					}
 				case msg.MediaImage:
 					var sizeStr string
-					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetVal((*media)[0].Width), util.GetVal((*media)[0].Height), float64(util.GetVal((*media)[0].Size))/1024/1024)
 					mediaStr = fmt.Sprintf(msgImageTpl, sizeStr)
 				case msg.MediaVideo:
 					var sizeStr string
-					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetPtr((*media)[0].Width), util.GetPtr((*media)[0].Height), float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					sizeStr = fmt.Sprintf(msgDimSizeTpl, util.GetVal((*media)[0].Width), util.GetVal((*media)[0].Height), float64(util.GetVal((*media)[0].Size))/1024/1024)
 					mediaStr = fmt.Sprintf(msgVideoTpl, (*(*media)[0].Duration).String(), sizeStr)
 				case msg.MediaAudio:
 					var sizeStr string
-					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetVal((*media)[0].Size))/1024/1024)
 					mediaStr = fmt.Sprintf(msgAudioTpl, (*(*media)[0].Duration).String(), sizeStr)
 				case msg.MediaVoice:
 					var sizeStr string
-					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetVal((*media)[0].Size))/1024/1024)
 					mediaStr = fmt.Sprintf(msgVoiceTpl, (*(*media)[0].Duration).String(), sizeStr)
 				case msg.MediaDocument:
 					var sizeStr string
-					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetPtr((*media)[0].Size))/1024/1024)
+					sizeStr = fmt.Sprintf(msgSizeTpl, float64(util.GetVal((*media)[0].Size))/1024/1024)
 					var mimeType string
 					if (*media)[0].MimeType == nil {
 						mimeType = msgUnknownMimeType

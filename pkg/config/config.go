@@ -2,12 +2,14 @@ package config
 
 import (
 	"errors"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/pietro-a/etgsearch/internal/auth"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/spf13/pflag"
@@ -16,12 +18,28 @@ import (
 
 const (
 	ConfigDirName = "etgsearch"
+
+	DefaultMediaCacheTTL = 90 * 60
 )
 
-type ConfigETG struct {
+var (
+	DefaultAddrPort = netip.MustParseAddrPort("0.0.0.0:8080")
+)
+
+type ConfigTelegram struct {
 	AppID    int           `mapstructure:"app-id"`
 	AppHash  string        `mapstructure:"app-hash"`
 	AuthType auth.AuthType `mapstructure:"auth-type"`
+}
+
+type ConfigServer struct {
+	AddrPort      netip.AddrPort `mapstructure:"addr"`
+	MediaCacheTTL uint           `mapstructure:"media-cache-ttl"`
+}
+
+type ConfigETG struct {
+	Telegram ConfigTelegram `mapstructure:"telegram"`
+	Server   ConfigServer   `mapstructure:"server"`
 }
 
 var (
@@ -49,17 +67,32 @@ func authDecodeHook(from reflect.Type, to reflect.Type, data any) (any, error) {
 		return data, nil
 	}
 
-	if to != reflect.TypeOf(auth.AuthType(0)) {
+	if to != reflect.TypeFor[auth.AuthType]() {
 		return data, nil
 	}
 
 	return auth.NewAuthType(data.(string))
 }
 
+func addrDecodeHook(from reflect.Type, to reflect.Type, data any) (any, error) {
+	if from.Kind() != reflect.String {
+		return data, nil
+	}
+
+	if to != reflect.TypeFor[netip.AddrPort]() {
+		return data, nil
+	}
+
+	return netip.ParseAddrPort(data.(string))
+}
+
 func setupDefaults(v *viper.Viper) {
-	v.SetDefault("app-id", 0)
-	v.SetDefault("app-hash", "")
-	v.SetDefault("auth-type", auth.QR)
+	v.SetDefault("telegram.app-id", 0)
+	v.SetDefault("telegram.app-hash", "")
+	v.SetDefault("telegram.auth-type", auth.QR)
+
+	v.SetDefault("server.addr", DefaultAddrPort)
+	v.SetDefault("server.media-cache-ttl", DefaultMediaCacheTTL)
 }
 
 func setupEnv(v *viper.Viper) {
@@ -99,6 +132,18 @@ func setupCfgFile(v *viper.Viper, flags *pflag.FlagSet) error {
 	return nil
 }
 
+func bindPFlag(v *viper.Viper, key, flagKey string, flags *pflag.FlagSet) error {
+	if flags == nil {
+		return nil
+	}
+
+	flag := flags.Lookup(flagKey)
+	if flag == nil {
+		return nil
+	}
+	return v.BindPFlag(key, flag)
+}
+
 func LoadConfig(flags *pflag.FlagSet) error {
 	mu.Lock()
 	defer mu.Unlock()
@@ -117,25 +162,33 @@ func LoadConfig(flags *pflag.FlagSet) error {
 		return err
 	}
 
-	if flags != nil {
-		if err := v.BindPFlag("app-id", flags.Lookup("app-id")); err != nil {
-			initErr = err
-			return err
-		}
-
-		if err := v.BindPFlag("app-hash", flags.Lookup("app-hash")); err != nil {
-			initErr = err
-			return err
-		}
-
-		if err := v.BindPFlag("auth-type", flags.Lookup("auth-type")); err != nil {
-			initErr = err
-			return err
-		}
+	if err := bindPFlag(v, "telegram.app-id", "app-id", flags); err != nil {
+		initErr = err
+		return err
+	}
+	if err := bindPFlag(v, "telegram.app-hash", "app-hash", flags); err != nil {
+		initErr = err
+		return err
+	}
+	if err := bindPFlag(v, "telegram.auth-type", "auth-type", flags); err != nil {
+		initErr = err
+		return err
+	}
+	if err := bindPFlag(v, "server.addr", "addr", flags); err != nil {
+		initErr = err
+		return err
 	}
 
 	cfg = new(ConfigETG)
-	if err := v.Unmarshal(cfg, viper.DecodeHook(authDecodeHook)); err != nil {
+	if err := v.Unmarshal(
+		cfg,
+		viper.DecodeHook(
+			mapstructure.ComposeDecodeHookFunc(
+				authDecodeHook,
+				addrDecodeHook,
+			),
+		),
+	); err != nil {
 		initErr = err
 		return err
 	}
@@ -151,15 +204,15 @@ func GetConfig() *ConfigETG {
 }
 
 func (c *ConfigETG) Validate() error {
-	if c.AppID <= 0 {
+	if c.Telegram.AppID <= 0 {
 		return etgerr.ErrInvalidAppId
 	}
 
-	if c.AppHash == "" {
+	if c.Telegram.AppHash == "" {
 		return etgerr.ErrAppHashNotSet
 	}
 
-	if c.AuthType == auth.UnknownAuth {
+	if c.Telegram.AuthType == auth.UnknownAuth {
 		return etgerr.ErrAuthNotSet
 	}
 

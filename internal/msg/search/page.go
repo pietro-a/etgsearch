@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/gotd/td/tg"
 	"github.com/pietro-a/etgsearch/internal/etgerr"
 	"github.com/pietro-a/etgsearch/internal/msg"
@@ -142,6 +143,7 @@ func parseMediaDocument(item *tg.MessageMediaDocument) *[]msg.Media {
 		res[0].Access.AccessHash = doc.GetAccessHash()
 		res[0].Access.FileReference = doc.GetFileReference()
 		res[0].Access.DC = doc.GetDCID()
+		res[0].MediaID = uuid.New()
 	default:
 		return nil
 	}

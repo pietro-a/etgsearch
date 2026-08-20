@@ -33,7 +33,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 	c := new(Telegram)
 
 	c.ctx = ctx
-	c.authType = cfg.AuthType
+	c.authType = cfg.Telegram.AuthType
 	c.dispatcher = tg.NewUpdateDispatcher()
 
 	opts := telegram.Options{
@@ -51,7 +51,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 		}
 	}
 
-	c.client = telegram.NewClient(cfg.AppID, cfg.AppHash, opts)
+	c.client = telegram.NewClient(cfg.Telegram.AppID, cfg.Telegram.AppHash, opts)
 
 	return c
 }

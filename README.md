@@ -12,7 +12,7 @@ Available Commands:
   help        Help about any command
   login       Telegram login session
   search      Search Telegram channels
-  service     Run REST service
+  server      Run REST server
 
 Flags:
       --app-hash string    app hash
@@ -31,9 +31,11 @@ Default configuration file name is `config.yaml`. Program looks for it in user's
 
 | Parameter | YAML key | Environment variable | Command line flag | Notes |
 | --------- | -------- | -------------------- | ----------------- | ----- |
-| Telegram application ID | app-id | ETG_APP_ID | --app-id | Integer application ID, provided by Telegram |
-| Telegram application hash | app-hash | ETG_APP_HASH | --app-hash | Application hash provided by Telegram. This is sensitive data |
-| Authentication mechanism | auth-type | ETG_AUTH_TYPE | --auth-type | QR by default. QR and login authentication are supported |
+| Telegram application ID | telegram.app-id | ETG_TELEGRAM_APP_ID | --app-id | Integer application ID, provided by Telegram |
+| Telegram application hash | telegram.app-hash | ETG_TELEGRAM_APP_HASH | --app-hash | Application hash provided by Telegram. This is sensitive data |
+| Authentication mechanism | telegram.auth-type | ETG_TELEGRAM_AUTH_TYPE | --auth-type | QR by default. QR and login authentication are supported |
+| Server address and port | server.addr | ETG_SERVER_ADDR | --addr | 0.0.0.0:8080 by default |
+| Media cache TTL | server.media-cache-ttl | ETG_SERVER_MEDIA_CACHE_TTL | | TTL in seconds, 5400 seconds by default |
 
 ## Commands
 
@@ -81,6 +83,21 @@ Global Flags:
       --auth-type string   auth mechanism, "qr" and "login" are now supported (default "qr")
       --config string      path to configuration file
 ```
-### service
+### server
 
-Run REST service.
+Run REST server.
+
+```
+Usage:
+  etgsearch server [flags]
+
+Flags:
+      --addr string   server address and port (default "0.0.0.0:8080")
+  -h, --help          help for server
+
+Global Flags:
+      --app-hash string    app hash
+      --app-id int         app id
+      --auth-type string   auth mechanism, "qr" and "login" are now supported (default "qr")
+      --config string      path to configuration file
+```

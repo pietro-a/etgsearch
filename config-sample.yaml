@@ -1,3 +1,7 @@
-app-id:
-app-hash:
-auth-type: qr
+telegram:
+  app-id: 34536453
+  app-hash:
+  auth-type: qr
+server:
+  addr: 0.0.0.0:8080
+  media-cache-ttl: 5400

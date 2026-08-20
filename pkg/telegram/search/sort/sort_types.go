@@ -15,8 +15,15 @@ const (
 	Forwards
 )
 
+const (
+	DefaultSorting      = Date
+	DefaultSortingOrder = Asc
+)
+
 func NewSortingType(s string) (SortingType, error) {
 	switch strings.ToLower(s) {
+	case "":
+		return DefaultSorting, nil
 	case "date":
 		return Date, nil
 	case "views":
@@ -38,6 +45,8 @@ const (
 
 func NewSortingOrderType(s string) (SortingOrderType, error) {
 	switch strings.ToLower(s) {
+	case "":
+		return DefaultSortingOrder, nil
 	case "asc":
 		return Asc, nil
 	case "desc":

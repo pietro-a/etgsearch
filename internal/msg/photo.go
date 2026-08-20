@@ -1,12 +1,15 @@
 package msg
 
-import "github.com/gotd/td/tg"
+import (
+	"github.com/google/uuid"
+	"github.com/gotd/td/tg"
+)
 
 type photoSize struct {
 	w, h, size int
 }
 
-func parsePhotoSize(photo *tg.Photo) (*int, *int, *int64) {
+func parsePhotoSize(photo *tg.Photo) (*int, *int, *int64, string) {
 	sizes := make(map[string]photoSize)
 	rawSizes := photo.GetSizes()
 	for _, rawSize := range rawSizes {
@@ -34,11 +37,11 @@ func parsePhotoSize(photo *tg.Photo) (*int, *int, *int64) {
 	for _, t := range sizeTypes {
 		if s, ok := sizes[t]; ok {
 			s64 := int64(s.size)
-			return &s.w, &s.h, &s64
+			return &s.w, &s.h, &s64, t
 		}
 	}
 
-	return nil, nil, nil
+	return nil, nil, nil, ""
 }
 
 func ParsePhoto(item *tg.MessageMediaPhoto) *Media {
@@ -51,12 +54,13 @@ func ParsePhoto(item *tg.MessageMediaPhoto) *Media {
 	switch photo := rawPhoto.(type) {
 	case *tg.Photo:
 		res.Type = MediaPhoto
-		res.Width, res.Height, res.Size = parsePhotoSize(photo)
+		res.Width, res.Height, res.Size, res.Access.ThumbSize = parsePhotoSize(photo)
 
 		res.Access.ID = photo.GetID()
 		res.Access.AccessHash = photo.GetAccessHash()
 		res.Access.FileReference = photo.GetFileReference()
 		res.Access.DC = photo.GetDCID()
+		res.MediaID = uuid.New()
 	default:
 		return nil
 	}

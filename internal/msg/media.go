@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pietro-a/etgsearch/internal/etgerr"
 )
 
@@ -24,6 +25,7 @@ type MediaAccess struct {
 	AccessHash    int64  `json:"accessHash"`
 	FileReference []byte `json:"fileReference"`
 	DC            int    `json:"DC"`
+	ThumbSize     string `json:"thumbSize"`
 }
 
 type Media struct {
@@ -31,7 +33,7 @@ type Media struct {
 	MimeType *string   `json:"mimeType,omitempty"`
 	Size     *int64    `json:"size,omitempty"`
 
-	Filename *string `json:"fileName,omitempty"`
+	Filename *string `json:"filename,omitempty"`
 
 	Width    *int           `json:"width,omitempty"`
 	Height   *int           `json:"height,omitempty"`
@@ -42,7 +44,8 @@ type Media struct {
 	Performer *string `json:"performer,omitempty"`
 	Title     *string `json:"title,omitempty"`
 
-	Access MediaAccess `json:"access"`
+	Access  MediaAccess `json:"access"`
+	MediaID uuid.UUID   `json:"-"`
 }
 
 func NewMediaType(s string) (MediaType, error) {

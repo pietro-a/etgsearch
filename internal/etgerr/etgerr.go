@@ -12,4 +12,5 @@ var (
 	ErrUnsupportedAuthType   = errors.New("unsupported auth type")
 	ErrUnsupportedMediaType  = errors.New("unsupported media type")
 	ErrInvalidPhoneNumber    = errors.New("invalid phone number format")
+	ErrMediaNotFound         = errors.New("media not found")
 )
