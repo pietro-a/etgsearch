@@ -10,13 +10,28 @@ import (
 )
 
 func (srv Server) GetMedia(ctx *echo.Context, id api.MediaId) error {
-	item := srv.mediaCache.Cache.Get(id)
+	item := srv.dataCache.MediaCache.Get(id)
 	if item == nil {
 		return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrMediaNotFound.Error())
 	}
 
 	m := item.Value()
-	res, err := media.Download(m, "session", ctx.Logger())
+	res, err := media.DownloadMedia(m, "session", ctx.Logger())
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+	}
+
+	return ctx.Blob(http.StatusOK, res.MimeType, res.Data)
+}
+
+func (srv Server) GetProfilePhoto(ctx *echo.Context, id api.MediaId) error {
+	item := srv.dataCache.PeerCache.Get(id)
+	if item == nil {
+		return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrPeerNotFound.Error())
+	}
+
+	p := item.Value()
+	res, err := media.DownloadProfilePhoto(p, "session", ctx.Logger())
 	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}

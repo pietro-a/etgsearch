@@ -1,6 +1,7 @@
 package media
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"log/slog"
@@ -50,7 +51,48 @@ func (w *byteWriterAt) WriteAt(p []byte, off int64) (int, error) {
 	return n, nil
 }
 
-func Download(media msg.Media, sessionName string, logger *slog.Logger) (*msg.MediaDownload, error) {
+type limitedWriter struct {
+	w     io.Writer
+	limit int64
+	n     int64
+}
+
+func (w *limitedWriter) Write(p []byte) (int, error) {
+	if w.n+int64(len(p)) > w.limit {
+		return 0, etgerr.ErrMediaTooBig
+	}
+
+	n, err := w.w.Write(p)
+	w.n += int64(n)
+	return n, err
+}
+
+func parseReturnedType(r tg.StorageFileTypeClass) string {
+	switch r.(type) {
+	case *tg.StorageFileUnknown:
+		return unknownMimeType
+	case *tg.StorageFileJpeg:
+		return jpegMimeType
+	case *tg.StorageFileGif:
+		return gifMimeType
+	case *tg.StorageFilePng:
+		return pngMimeType
+	case *tg.StorageFilePdf:
+		return pdfMimeType
+	case *tg.StorageFileMp3:
+		return mp3MimeType
+	case *tg.StorageFileMov:
+		return movMimeType
+	case *tg.StorageFileMp4:
+		return mp4MimeType
+	case *tg.StorageFileWebp:
+		return webpMimeType
+	}
+
+	return ""
+}
+
+func DownloadMedia(media msg.Media, sessionName string, logger *slog.Logger) (*msg.MediaDownload, error) {
 	cfg := config.GetConfig()
 	switch {
 	case media.Size == nil:
@@ -64,7 +106,7 @@ func Download(media msg.Media, sessionName string, logger *slog.Logger) (*msg.Me
 
 	err := telegram.Run(func(ctx context.Context) error {
 		var err error
-		res, err = download(ctx, telegram.TelegramAPI(), media, logger)
+		res, err = downloadMedia(ctx, telegram.TelegramAPI(), media)
 		return err
 	})
 	if err != nil {
@@ -74,7 +116,7 @@ func Download(media msg.Media, sessionName string, logger *slog.Logger) (*msg.Me
 	return res, nil
 }
 
-func download(ctx context.Context, api telegramFileAPI, media msg.Media, logger *slog.Logger) (*msg.MediaDownload, error) {
+func downloadMedia(ctx context.Context, api telegramFileAPI, media msg.Media) (*msg.MediaDownload, error) {
 	var location tg.InputFileLocationClass
 	res := new(msg.MediaDownload)
 
@@ -114,29 +156,74 @@ func download(ctx context.Context, api telegramFileAPI, media msg.Media, logger 
 	}
 
 	if res.MimeType == "" {
-		switch rawFileType.(type) {
-		case *tg.StorageFileUnknown:
-			res.MimeType = unknownMimeType
-		case *tg.StorageFileJpeg:
-			res.MimeType = jpegMimeType
-		case *tg.StorageFileGif:
-			res.MimeType = gifMimeType
-		case *tg.StorageFilePng:
-			res.MimeType = pngMimeType
-		case *tg.StorageFilePdf:
-			res.MimeType = pdfMimeType
-		case *tg.StorageFileMp3:
-			res.MimeType = mp3MimeType
-		case *tg.StorageFileMov:
-			res.MimeType = movMimeType
-		case *tg.StorageFileMp4:
-			res.MimeType = mp4MimeType
-		case *tg.StorageFileWebp:
-			res.MimeType = webpMimeType
+		mime := parseReturnedType(rawFileType)
+		if mime != "" {
+			res.MimeType = mime
 		}
 	}
 
 	res.Data = buf
+	if res.MimeType == "" {
+		res.MimeType = unknownMimeType
+	}
+
+	return res, nil
+}
+
+func DownloadProfilePhoto(peer msg.Peer, sessionName string, logger *slog.Logger) (*msg.MediaDownload, error) {
+	telegram := telegram.New(sessionName, context.Background(), logger)
+	var res *msg.MediaDownload
+
+	err := telegram.Run(func(ctx context.Context) error {
+		var err error
+		res, err = downloadProfilePhoto(ctx, telegram.TelegramAPI(), peer)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func downloadProfilePhoto(ctx context.Context, api telegramFileAPI, peer msg.Peer) (*msg.MediaDownload, error) {
+	cfg := config.GetConfig()
+	if peer.Photo == nil {
+		return nil, nil
+	}
+
+	channel := &tg.InputPeerChannel{
+		ChannelID:  peer.ID,
+		AccessHash: peer.AccessHash,
+	}
+	location := &tg.InputPeerPhotoFileLocation{
+		Big:     true,
+		Peer:    channel,
+		PhotoID: peer.Photo.PhotoID,
+	}
+
+	res := new(msg.MediaDownload)
+
+	var buf bytes.Buffer
+	out := &limitedWriter{
+		w:     &buf,
+		limit: int64(cfg.Server.MaxMediaSize),
+	}
+	rawFileType, err := downloader.NewDownloader().
+		WithAllowCDN(true).
+		WithPartSize(chunkSize).
+		Download(api, location).
+		Stream(ctx, out)
+	if err != nil {
+		return nil, err
+	}
+
+	mime := parseReturnedType(rawFileType)
+	if mime != "" {
+		res.MimeType = mime
+	}
+
+	res.Data = buf.Bytes()
 	if res.MimeType == "" {
 		res.MimeType = unknownMimeType
 	}

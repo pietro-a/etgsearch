@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/jellydator/ttlcache/v3"
 	"github.com/labstack/echo/v5"
 	"github.com/pietro-a/etgsearch/internal/api"
 	"github.com/pietro-a/etgsearch/internal/etgerr"
@@ -117,21 +116,11 @@ func parsePeer(item *msg.Peer) *api.Peer {
 		}
 	}
 
-	var photo *api.ProfilePhoto
-	if item.Photo != nil {
-		photo = &api.ProfilePhoto{
-			DC:            int32(item.Photo.DC),
-			HasVideo:      item.Photo.HasVideo,
-			PhotoId:       item.Photo.PhotoID,
-			StrippedThumb: item.Photo.StrippedThumb,
-		}
-	}
-
 	return &api.Peer{
-		Name:         name,
-		ProfilePhoto: photo,
-		Title:        item.Title,
-		Username:     item.Username,
+		Name:           name,
+		ProfilePhotoId: &item.ProfilePhotoID,
+		Title:          item.Title,
+		Username:       item.Username,
 	}
 }
 
@@ -245,11 +234,13 @@ func (srv Server) Search(ctx *echo.Context, params api.SearchParams) error {
 	}
 
 	for _, message := range msgList {
-		if message.Media == nil {
-			continue
+		if message.Channel != nil {
+			message.Channel.ProfilePhotoID = srv.dataCache.AddPeer(*message.Channel)
 		}
-		for _, media := range *message.Media {
-			srv.mediaCache.Cache.Set(media.MediaID, media, ttlcache.DefaultTTL)
+		if message.Media != nil {
+			for i := range *message.Media {
+				(*message.Media)[i].MediaID = srv.dataCache.AddMedia((*message.Media)[i])
+			}
 		}
 	}
 

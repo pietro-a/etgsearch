@@ -9,7 +9,7 @@ import (
 )
 
 type Server struct {
-	mediaCache *cache.MediaCache
+	dataCache *cache.Cache
 }
 
 func New() (*Server, error) {
@@ -19,10 +19,10 @@ func New() (*Server, error) {
 		return nil, err
 	}
 	return &Server{
-		mediaCache: cache.NewMediaCache(d),
+		dataCache: cache.New(d),
 	}, nil
 }
 
 func (s *Server) Close() {
-	s.mediaCache.Stop()
+	s.dataCache.Stop()
 }

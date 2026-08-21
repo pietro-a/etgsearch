@@ -1,7 +1,6 @@
 package msg
 
 import (
-	"github.com/google/uuid"
 	"github.com/gotd/td/tg"
 )
 
@@ -60,7 +59,6 @@ func ParsePhoto(item *tg.MessageMediaPhoto) *Media {
 		res.Access.AccessHash = photo.GetAccessHash()
 		res.Access.FileReference = photo.GetFileReference()
 		res.Access.DC = photo.GetDCID()
-		res.MediaID = uuid.New()
 	default:
 		return nil
 	}

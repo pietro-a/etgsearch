@@ -102,6 +102,53 @@ Global Flags:
       --config string      path to configuration file
 ```
 
-## Swagger
+## REST API
 
-There is Swagger at `/swagger/`, use it to get REST API help.
+Swagger UI is available at /swagger/. See it for the complete API specification and interactive documentation.
+
+| Description | Method | Endpoint |
+|-------------|--------|----------|
+| Search public Telegram channels | GET | [/api/v1/search](#search-public-telegram-channels) |
+| Get media file | GET | [/api/v1/media/{id}](#get-media-file) |
+| Get profile photo | GET | [/api/v1/media/profile/{id}](#get-profile-photo) |
+
+### Search public Telegram channels
+
+`GET /api/v1/search`
+
+Searches public Telegram channels by one or more hashtags.
+
+Query parameters:
+
+* `hashtag` — one or more hashtags to search for; required.
+* `blacklist` — optional list of hashtags to exclude.
+* `from` — optional start date.
+* `to` — optional end date.
+* `media` — optional list of media types to filter by: `photo`, `image`, `video`, `audio`, `voice`, `document`.
+* `mediaMode` — whether the specified media types should be included or excluded. Defaults to `exclude`.
+* `sort` — result sorting: `date`, `views`, or `forwards`. Defaults to `date`.
+* `order` — sorting order: `asc` or `desc`. Defaults to `asc`.
+
+Returns an array of matching messages, including channel information, message text, views, forwarding information, and media metadata. Media and profile photos are referenced by UUIDs and can be retrieved using the corresponding endpoints.
+
+Possible responses: `200 OK`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.
+
+### Get media file
+
+`GET /api/v1/media/{id}`
+
+Returns the media file identified by `id`, where `id` is a UUID returned in the `mediaId` field of a search result.
+
+The response contains the raw media data with an appropriate `Content-Type`, when known. If the media type cannot be determined, `application/octet-stream` is used.
+
+Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.
+
+### Get profile photo
+
+`GET /api/v1/media/profile/{id}`
+
+Returns the profile photo identified by `id`, where `id` is a UUID returned in the `profilePhotoId` field of a search result.
+
+The response contains the raw image data with an appropriate `Content-Type`, when known. If the image type cannot be determined, `application/octet-stream` is used.
+
+Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.

@@ -126,6 +126,60 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /api/v1/media/profile/{id}:
+    get:
+      operationId: getProfilePhoto
+      description: Get profile photo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MediaId'
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/gif:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+            video/quicktime:
+              schema:
+                type: string
+                format: binary
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   responses:
     BadRequest:
@@ -165,27 +219,6 @@ components:
       type: string
       enum: [photo, image, video, audio, voice, document]
 
-    ProfilePhoto:
-      type: object
-      required:
-      - hasVideo
-      - strippedThumb
-      - photoId
-      - DC
-      properties:
-        hasVideo:
-          type: boolean
-        strippedThumb:
-          type: string
-          format: byte
-        photoId:
-          type: integer
-          format: int64
-        DC:
-          type: integer
-          format: int32
-          minimum: 0
-
     Name:
       type: object
       required:
@@ -206,8 +239,8 @@ components:
           $ref: '#/components/schemas/Name'
         title:
           type: string
-        profilePhoto:
-          $ref: '#/components/schemas/ProfilePhoto'
+        profilePhotoId:
+          $ref: '#/components/schemas/MediaId'
 
     Media:
       type: object
