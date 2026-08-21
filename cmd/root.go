@@ -14,7 +14,18 @@ const (
 	sessionName = "session"
 )
 
-var logger *slog.Logger
+func newTextLogger() *slog.Logger {
+	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
+		AddSource: false,
+		Level:     slog.LevelError,
+	}))
+}
+
+func newJSONLogger() *slog.Logger {
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		AddSource: true,
+	}))
+}
 
 var rootCmd = &cobra.Command{
 	Use:           "etgsearch",
@@ -31,10 +42,6 @@ var rootCmd = &cobra.Command{
 }
 
 func init() {
-	logger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
-		AddSource: false,
-		Level:     slog.LevelError,
-	}))
 	rootCmd.PersistentFlags().String("config", "", "path to configuration file")
 	rootCmd.PersistentFlags().Int("app-id", 0, "app id")
 	rootCmd.PersistentFlags().String("app-hash", "", "app hash")

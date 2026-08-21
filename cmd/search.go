@@ -36,6 +36,8 @@ var searchCmd = &cobra.Command{
 			return err
 		}
 
+		logger := newTextLogger()
+
 		of, err := cmd.Flags().GetString("output")
 		if err != nil {
 			return err

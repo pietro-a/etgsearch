@@ -25,7 +25,9 @@ var serverCmd = &cobra.Command{
 			return err
 		}
 
+		logger := newJSONLogger()
 		e := echo.New()
+		e.Logger = logger
 		e.Use(middleware.RequestLogger())
 		e.Use(middleware.Recover())
 		e.StaticFS("/swagger", echo.MustSubFS(oas.EmbedSwagger, "swagger"))

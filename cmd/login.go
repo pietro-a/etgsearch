@@ -14,6 +14,7 @@ var loginCmd = &cobra.Command{
 			return err
 		}
 
+		logger := newTextLogger()
 		login.Login(sessionName, logger)
 
 		return nil
