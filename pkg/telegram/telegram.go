@@ -12,6 +12,7 @@ import (
 	"github.com/gotd/td/tg"
 	"github.com/pietro-a/etgsearch/internal/auth"
 	"github.com/pietro-a/etgsearch/pkg/config"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	tgconfig "github.com/pietro-a/etgsearch/pkg/telegram/config"
 )
 
@@ -46,7 +47,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 		}
 
 		opts.SessionStorage = &session.FileStorage{
-			Path: filepath.Join(sessionPath, fmt.Sprintf("%s.json", DefaultSessionName)),
+			Path: filepath.Join(sessionPath, fmt.Sprintf("%s.json", sessionName)),
 		}
 	}
 
@@ -55,10 +56,38 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 	return c
 }
 
+func (c *Telegram) Auth(opts *auth.AuthOptions) error {
+	return c.client.Run(c.ctx, func(ctx context.Context) error {
+		if err := auth.NewAuth(c.authType, opts).DoAuth(ctx, c.client, &c.dispatcher); err != nil {
+			return err
+		}
+
+		return nil
+	})
+}
+
+func (c *Telegram) RunWithAuth(opts *auth.AuthOptions, f func(ctx context.Context) error) error {
+	return c.client.Run(c.ctx, func(ctx context.Context) error {
+		if err := auth.NewAuth(c.authType, opts).DoAuth(ctx, c.client, &c.dispatcher); err != nil {
+			return err
+		}
+
+		if err := f(c.ctx); err != nil {
+			return err
+		}
+
+		return nil
+	})
+}
+
 func (c *Telegram) Run(f func(ctx context.Context) error) error {
 	return c.client.Run(c.ctx, func(ctx context.Context) error {
-		if err := auth.NewAuth(c.authType).DoAuth(ctx, c.client, &c.dispatcher); err != nil {
+		isAuthorized, err := auth.IsAuthorized(ctx, c.client)
+		if err != nil {
 			return err
+		}
+		if !isAuthorized {
+			return etgerr.ErrNotAuthorized
 		}
 
 		if err := f(c.ctx); err != nil {

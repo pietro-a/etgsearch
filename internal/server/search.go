@@ -5,16 +5,13 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
 	"github.com/pietro-a/etgsearch/internal/api"
 	"github.com/pietro-a/etgsearch/internal/etgerr"
 	"github.com/pietro-a/etgsearch/internal/msg"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/sort"
-)
-
-const (
-	sessionName = "session"
 )
 
 func int32Ptr(v *int) *int32 {
@@ -217,7 +214,16 @@ func parseMsgList(msgList []*msg.Message) ([]api.Message, error) {
 	return resp, nil
 }
 
-func (srv Server) Search(ctx *echo.Context, params api.SearchParams) error {
+func (srv *Server) Search(ctx *echo.Context, params api.SearchParams) error {
+	sessionCookie, err := ctx.Cookie(sessCookieName)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+	}
+	sessionID, err := uuid.Parse(sessionCookie.Value)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+	}
+
 	searchData, err := searchDataFromParams(params)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
@@ -228,7 +234,7 @@ func (srv Server) Search(ctx *echo.Context, params api.SearchParams) error {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	}
 
-	msgList, err := search.Search(searchData, sessionName, ctx.Logger())
+	msgList, err := search.Search(searchData, sessionID.String(), false, ctx.Logger())
 	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}

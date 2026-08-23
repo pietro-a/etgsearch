@@ -4,5 +4,7 @@ telegram:
   auth-type: qr
 server:
   addr: 0.0.0.0:8080
+  secure: false
   media-cache-ttl: 5400
   max-media-size: 20971520
+  auth-timeout: 3600

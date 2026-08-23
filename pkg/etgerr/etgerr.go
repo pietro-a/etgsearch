@@ -10,6 +10,7 @@ var (
 	ErrInvalidPageSize             = errors.New("invalid page size")
 	ErrInvalidDateFormat           = errors.New("invalid date format")
 	ErrUnsupportedOutputFormat     = errors.New("unsupported output format")
+	ErrNotAuthorized               = errors.New("not authorized")
 	ErrOutput                      = errors.New("output error")
 	ErrUnsupportedSortingType      = errors.New("unsupported sorting type")
 	ErrUnsupportedSortingOrderType = errors.New("unsupported sorting order type")

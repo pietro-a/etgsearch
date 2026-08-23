@@ -12,6 +12,7 @@ const (
 	UnknownAuth AuthType = iota
 	QR
 	Login
+	API // Used internally
 )
 
 func NewAuthType(s string) (AuthType, error) {

@@ -2,14 +2,23 @@ package server
 
 import (
 	"fmt"
+	"sync"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/pietro-a/etgsearch/internal/auth"
 	"github.com/pietro-a/etgsearch/internal/cache"
 	"github.com/pietro-a/etgsearch/pkg/config"
 )
 
+const (
+	sessCookieName = "etg_session"
+)
+
 type Server struct {
 	dataCache *cache.Cache
+	authMu    sync.Mutex
+	sessions  map[uuid.UUID]*auth.AuthSession
 }
 
 func New() (*Server, error) {
@@ -20,6 +29,7 @@ func New() (*Server, error) {
 	}
 	return &Server{
 		dataCache: cache.New(d),
+		sessions:  make(map[uuid.UUID]*auth.AuthSession),
 	}, nil
 }
 

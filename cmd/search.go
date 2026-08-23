@@ -141,7 +141,7 @@ var searchCmd = &cobra.Command{
 			FromDate:       fromDate,
 			ToDate:         toDate,
 		}
-		msgList, err := search.Search(searchData, sessionName, logger)
+		msgList, err := search.Search(searchData, sessionName, true, logger)
 		if err != nil {
 			return err
 		}

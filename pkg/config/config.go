@@ -21,6 +21,9 @@ const (
 
 	DefaultMediaCacheTTL = 90 * 60
 	DefaultMaxMediaSize  = 20 * 1024 * 1024
+
+	DefaultServerSecure = false
+	DefaultAuthTimeout  = 60 * 60
 )
 
 var (
@@ -35,8 +38,10 @@ type ConfigTelegram struct {
 
 type ConfigServer struct {
 	AddrPort      netip.AddrPort `mapstructure:"addr"`
+	Secure        bool           `mapstructure:"secure"`
 	MediaCacheTTL uint           `mapstructure:"media-cache-ttl"`
 	MaxMediaSize  uint64         `mapstructure:"max-media-size"`
+	AuthTimeout   uint           `mapstructure:"auth-timeout"`
 }
 
 type ConfigETG struct {
@@ -94,8 +99,10 @@ func setupDefaults(v *viper.Viper) {
 	v.SetDefault("telegram.auth-type", auth.QR)
 
 	v.SetDefault("server.addr", DefaultAddrPort)
+	v.SetDefault("server.secure", DefaultServerSecure)
 	v.SetDefault("server.media-cache-ttl", DefaultMediaCacheTTL)
 	v.SetDefault("server.max-media-size", DefaultMaxMediaSize)
+	v.SetDefault("server.auth-timeout", DefaultAuthTimeout)
 }
 
 func setupEnv(v *viper.Viper) {

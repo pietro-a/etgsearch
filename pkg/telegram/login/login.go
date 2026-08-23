@@ -9,7 +9,5 @@ import (
 
 func Login(sessionName string, logger *slog.Logger) {
 	telegram := telegram.New(sessionName, context.Background(), logger)
-	telegram.Run(func(ctx context.Context) error {
-		return nil
-	})
+	telegram.Auth(nil)
 }

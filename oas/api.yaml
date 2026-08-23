@@ -5,6 +5,67 @@ info:
   version: 0.1.0
 
 paths:
+  /api/v1/auth:
+    get:
+      operationId: getAuthQR
+      description: Get QR code for Telegram authorization
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthState'
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUrl'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: submitAuthPassword
+      description: Submit password for Telegram authorization
+      parameters:
+        - name: password
+          in: query
+          required: true
+          schema:
+            type: string
+            format: password
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      operationId: deleteAuth
+      description: Delete Telegram authorization session
+      responses:
+        '204':
+          description: success
+
+  /api/v1/auth/state:
+    get:
+      operationId: getAuthState
+      description: Get ccurrent state for Telegram authorization
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /api/v1/search:
     get:
       operationId: search
@@ -67,8 +128,6 @@ paths:
                 $ref: '#/components/schemas/Messages'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -194,6 +253,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     InternalServerError:
       description: Internal server error
       content:
@@ -208,6 +273,24 @@ components:
       type: object
       properties:
         message:
+          type: string
+
+    AuthUrl:
+      description: Authorization URL
+      required:
+      - url
+      type: object
+      properties:
+        url:
+          type: string
+
+    AuthState:
+      description: Authorization state
+      required:
+      - state
+      type: object
+      properties:
+        state:
           type: string
 
     MediaId:

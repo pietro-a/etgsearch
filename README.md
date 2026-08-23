@@ -35,7 +35,9 @@ Default configuration file name is `config.yaml`. Program looks for it in user's
 | Telegram application hash | telegram.app-hash | ETG_TELEGRAM_APP_HASH | --app-hash | Application hash provided by Telegram. This is sensitive data |
 | Authentication mechanism | telegram.auth-type | ETG_TELEGRAM_AUTH_TYPE | --auth-type | QR by default. QR and login authentication are supported |
 | Server address and port | server.addr | ETG_SERVER_ADDR | --addr | 0.0.0.0:8080 by default |
-| Media cache TTL | server.media-cache-ttl | ETG_SERVER_MEDIA_CACHE_TTL | | TTL in seconds, 5400 seconds by default |
+| Use HTTPS | server.secure | ETG_SERVER_SECURE | | Use HTTPS, false by default |
+| Media cache TTL | server.media-cache-ttl | ETG_SERVER_MEDIA_CACHE_TTL | | TTL in seconds, 1 hour 30 minutes by default |
+| Authorization timeout | server.auth-timeout | ETG_SERVER_AUTH_TIMEOUT | | Authorization timeout in seconds, 1 hour by default |
 
 ## Commands
 
@@ -108,9 +110,49 @@ Swagger UI is available at /swagger/. See it for the complete API specification 
 
 | Description | Method | Endpoint |
 |-------------|--------|----------|
-| Search public Telegram channels | GET | [/api/v1/search](#search-public-telegram-channels) |
+| Get Telegram authorization URL | GET | [/api/v1/auth](#get-telegram-authorization-qr-code-or-url) |
+| Submit Telegram authorization password | POST | [/api/v1/auth](#submit-telegram-authorization-password) |
+| Delete Telegram authorization session | DELETE | [/api/v1/auth](#delete-telegram-authorization-session) |
+| Get current Telegram authorization state | GET | [/api/v1/auth/state](#get-current-telegram-authorization-state) |
+ Search public Telegram channels | GET | [/api/v1/search](#search-public-telegram-channels) |
 | Get media file | GET | [/api/v1/media/{id}](#get-media-file) |
 | Get profile photo | GET | [/api/v1/media/profile/{id}](#get-profile-photo) |
+
+### Get Telegram authorization URL
+
+`GET /api/v1/auth`
+
+Gets the Telegram authorization UR.
+
+Possible responses: `200 OK`, `202 Accepted`, `500 Internal Server Error`.
+
+### Submit Telegram authorization password
+
+`POST /api/v1/auth`
+
+Submits the Telegram two-factor authentication password required to complete authorization.
+
+Query parameters:
+
+* `password` — Telegram authorization password; required.
+
+Possible responses: `200 OK`, `400 Bad Request`, `409 Conflict`, `500 Internal Server Error`.
+
+### Delete Telegram authorization session
+
+`DELETE /api/v1/auth`
+
+Deletes the current Telegram authorization session.
+
+Possible responses: `204 No Content`.
+
+### Get current Telegram authorization state
+
+`GET /api/v1/auth/state`
+
+Gets the current state of Telegram authorization workflow.
+
+Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.
 
 ### Search public Telegram channels
 

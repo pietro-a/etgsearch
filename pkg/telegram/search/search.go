@@ -34,7 +34,7 @@ type telegramSearchAPI interface {
 	ChannelsGetMessages(context.Context, *tg.ChannelsGetMessagesRequest) (tg.MessagesMessagesClass, error)
 }
 
-func Search(searchData *SearchData, sessionName string, logger *slog.Logger) ([]*msg.Message, error) {
+func Search(searchData *SearchData, sessionName string, needAuth bool, logger *slog.Logger) ([]*msg.Message, error) {
 	if searchData == nil {
 		return nil, nil
 	}
@@ -42,11 +42,21 @@ func Search(searchData *SearchData, sessionName string, logger *slog.Logger) ([]
 	telegram := telegram.New(sessionName, context.Background(), logger)
 	var msgList []*msg.Message
 
-	err := telegram.Run(func(ctx context.Context) error {
-		var err error
-		msgList, err = search(ctx, telegram.TelegramAPI(), searchData, logger)
-		return err
-	})
+	var err error
+	switch needAuth {
+	case true:
+		err = telegram.RunWithAuth(nil, func(ctx context.Context) error {
+			var err error
+			msgList, err = search(ctx, telegram.TelegramAPI(), searchData, logger)
+			return err
+		})
+	case false:
+		err = telegram.Run(func(ctx context.Context) error {
+			var err error
+			msgList, err = search(ctx, telegram.TelegramAPI(), searchData, logger)
+			return err
+		})
+	}
 
 	if err != nil {
 		return nil, err
