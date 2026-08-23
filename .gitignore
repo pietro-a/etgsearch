@@ -1,5 +1,5 @@
 # Binaries for programs and plugins
-bin/
+bin/etgsearch
 
 # Generated code
 *.gen.go
