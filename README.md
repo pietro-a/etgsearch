@@ -173,7 +173,7 @@ Query parameters:
 
 Returns an array of matching messages, including channel information, message text, views, forwarding information, and media metadata. Media and profile photos are referenced by UUIDs and can be retrieved using the corresponding endpoints.
 
-Possible responses: `200 OK`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.
+Possible responses: `200 OK`, `400 Bad Request`, `500 Internal Server Error`.
 
 ### Get media file
 
