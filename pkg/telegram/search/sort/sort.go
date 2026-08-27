@@ -21,6 +21,7 @@ func messageIDCompare(a, b *msg.Message) int {
 	return cmp.Compare(a.ID, b.ID)
 }
 
+// SortMessages sorts messages according to the specified field and order.
 func SortMessages(msgList []*msg.Message, sorting SortingType, order SortingOrderType) {
 	switch sorting {
 	case Date:

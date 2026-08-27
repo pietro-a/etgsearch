@@ -92,6 +92,7 @@ func parseReturnedType(r tg.StorageFileTypeClass) string {
 	return ""
 }
 
+// DownloadMedia downloads the specified Telegram media using the given session.
 func DownloadMedia(media msg.Media, sessionName string, logger *slog.Logger) (*msg.MediaDownload, error) {
 	cfg := config.GetConfig()
 	switch {
@@ -170,6 +171,7 @@ func downloadMedia(ctx context.Context, api telegramFileAPI, media msg.Media) (*
 	return res, nil
 }
 
+// DownloadProfilePhoto downloads the profile photo of the specified Telegram peer using the given session.
 func DownloadProfilePhoto(peer msg.Peer, sessionName string, logger *slog.Logger) (*msg.MediaDownload, error) {
 	telegram := telegram.New(sessionName, context.Background(), logger)
 	var res *msg.MediaDownload

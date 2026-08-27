@@ -16,9 +16,10 @@ import (
 )
 
 const (
-	DefaultSessionName = "session"
+	defaultSessionName = "session"
 )
 
+// Telegram provides access to the Telegram client and API.
 type Telegram struct {
 	ctx        context.Context
 	authType   auth.AuthType
@@ -26,6 +27,8 @@ type Telegram struct {
 	client     *telegram.Client
 }
 
+// New creates a Telegram client using the configured Telegram application
+// credentials and the specified session name.
 func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram {
 	cfg := config.GetConfig()
 
@@ -42,7 +45,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 
 	if sessionPath, err := config.SessionPath(); err == nil {
 		if sessionName == "" {
-			sessionName = DefaultSessionName
+			sessionName = defaultSessionName
 		}
 
 		opts.SessionStorage = &session.FileStorage{
@@ -55,6 +58,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 	return c
 }
 
+// Auth authenticates the Telegram client using the configured authentication method.
 func (c *Telegram) Auth(opts *auth.AuthOptions) error {
 	return c.client.Run(c.ctx, func(ctx context.Context) error {
 		if err := auth.NewAuth(c.authType, opts).DoAuth(ctx, c.client, &c.dispatcher); err != nil {
@@ -65,6 +69,7 @@ func (c *Telegram) Auth(opts *auth.AuthOptions) error {
 	})
 }
 
+// RunWithAuth authenticates the Telegram client if necessary and then executes the provided function.
 func (c *Telegram) RunWithAuth(opts *auth.AuthOptions, f func(ctx context.Context) error) error {
 	return c.client.Run(c.ctx, func(ctx context.Context) error {
 		if err := auth.NewAuth(c.authType, opts).DoAuth(ctx, c.client, &c.dispatcher); err != nil {
@@ -79,6 +84,7 @@ func (c *Telegram) RunWithAuth(opts *auth.AuthOptions, f func(ctx context.Contex
 	})
 }
 
+// Run executes the provided function using an already authorized Telegram session.
 func (c *Telegram) Run(f func(ctx context.Context) error) error {
 	return c.client.Run(c.ctx, func(ctx context.Context) error {
 		isAuthorized, err := auth.IsAuthorized(ctx, c.client)
@@ -97,6 +103,7 @@ func (c *Telegram) Run(f func(ctx context.Context) error) error {
 	})
 }
 
+// TelegramAPI returns the underlying Telegram API client.
 func (c *Telegram) TelegramAPI() *tg.Client {
 	return c.client.API()
 }

@@ -17,9 +17,10 @@ import (
 )
 
 const (
-	DefaultLimit = 50 // Internal search limit, 0 for default value
+	defaultLimit = 50 // Internal search limit, 0 for default value
 )
 
+// SearchData contains the parameters used to search and filter Telegram messages.
 type SearchData struct {
 	Hashtag        []string
 	Blacklist      []string
@@ -34,6 +35,7 @@ type telegramSearchAPI interface {
 	ChannelsGetMessages(context.Context, *tg.ChannelsGetMessagesRequest) (tg.MessagesMessagesClass, error)
 }
 
+// Search searches Telegram channels according to the specified search parameters.
 func Search(searchData *SearchData, sessionName string, needAuth bool, logger *slog.Logger) ([]*msg.Message, error) {
 	if searchData == nil {
 		return nil, nil
@@ -72,7 +74,7 @@ func search(ctx context.Context, api telegramSearchAPI, searchData *SearchData, 
 	users := make(map[int64]*msg.Peer)
 	for _, hashtag := range searchData.Hashtag {
 		reqSearch := new(tg.ChannelsSearchPostsRequest)
-		reqSearch.Limit = DefaultLimit
+		reqSearch.Limit = defaultLimit
 		reqSearch.OffsetPeer = &tg.InputPeerEmpty{}
 		reqSearch.SetHashtag(strings.TrimPrefix(strings.ToLower(hashtag), "#"))
 

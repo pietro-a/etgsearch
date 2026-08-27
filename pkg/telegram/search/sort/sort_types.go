@@ -6,24 +6,30 @@ import (
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
+// SortingType specifies the field used to sort messages.
 type SortingType int
 
 const (
+	// UnknownSorting represents an unspecified or unsupported sorting type.
 	UnknownSorting SortingType = iota
+	// Date sorts messages by date.
 	Date
+	// Views sorts messages by view count.
 	Views
+	// Forwards sorts messages by forward count.
 	Forwards
 )
 
 const (
-	DefaultSorting      = Date
-	DefaultSortingOrder = Asc
+	defaultSorting      = Date
+	defaultSortingOrder = Asc
 )
 
+// NewSortingType parses a sorting type from its string representation.
 func NewSortingType(s string) (SortingType, error) {
 	switch strings.ToLower(s) {
 	case "":
-		return DefaultSorting, nil
+		return defaultSorting, nil
 	case "date":
 		return Date, nil
 	case "views":
@@ -35,18 +41,23 @@ func NewSortingType(s string) (SortingType, error) {
 	}
 }
 
+// SortingOrderType specifies the direction used to sort messages.
 type SortingOrderType int
 
 const (
+	// UnknownSortingOrder represents an unspecified or unsupported sorting order.
 	UnknownSortingOrder SortingOrderType = iota
+	// Asc sorts messages in ascending order.
 	Asc
+	// Desc sorts messages in descending order.
 	Desc
 )
 
+// NewSortingOrderType parses a sorting order from its string representation.
 func NewSortingOrderType(s string) (SortingOrderType, error) {
 	switch strings.ToLower(s) {
 	case "":
-		return DefaultSortingOrder, nil
+		return defaultSortingOrder, nil
 	case "asc":
 		return Asc, nil
 	case "desc":

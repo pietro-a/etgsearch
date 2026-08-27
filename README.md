@@ -36,8 +36,9 @@ Default configuration file name is `config.yaml`. Program looks for it in user's
 | Authentication mechanism | telegram.auth-type | ETG_TELEGRAM_AUTH_TYPE | --auth-type | QR by default. QR and login authentication are supported |
 | Server address and port | server.addr | ETG_SERVER_ADDR | --addr | 0.0.0.0:8080 by default |
 | Use HTTPS | server.secure | ETG_SERVER_SECURE | | Use HTTPS, false by default |
-| Media cache TTL | server.media-cache-ttl | ETG_SERVER_MEDIA_CACHE_TTL | | TTL in seconds, 1 hour 30 minutes by default |
-| Authorization timeout | server.auth-timeout | ETG_SERVER_AUTH_TIMEOUT | | Authorization timeout in seconds, 1 hour by default |
+| Media cache TTL | server.media-cache-ttl | ETG_SERVER_MEDIA_CACHE_TTL | | TTL, 1h30m (1 hour 30 minutes) by default |
+| Maximum media size | server.max-media-size | ETG_SERVER_MAX_MEDIA_SIZE | | Maximum size of downloaded media, 20 MiB by default |
+| Authorization timeout | server.auth-timeout | ETG_SERVER_AUTH_TIMEOUT | | Authorization timeout, 1h (1 hour) by default |
 
 ## Commands
 
@@ -122,29 +123,29 @@ Swagger UI is available at /swagger/. See it for the complete API specification 
 
 `GET /api/v1/auth`
 
-Gets the Telegram authorization UR.
+Gets the Telegram authorization URL.
 
-Possible responses: `200 OK`, `202 Accepted`, `500 Internal Server Error`.
+Possible responses: `202 Accepted`, `500 Internal Server Error`.
 
 ### Submit Telegram authorization password
 
 `POST /api/v1/auth`
 
-Submits the Telegram two-factor authentication password required to complete authorization.
+Submits the Telegram two-factor authentication password required to complete authorization. The password is taken from the `password` query parameter. Incorrect passwords can be retried while the authorization session remains active.
 
 Query parameters:
 
 * `password` — Telegram authorization password; required.
 
-Possible responses: `200 OK`, `400 Bad Request`, `409 Conflict`, `500 Internal Server Error`.
+Possible responses: `200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict`, `500 Internal Server Error`.
 
 ### Delete Telegram authorization session
 
 `DELETE /api/v1/auth`
 
-Deletes the current Telegram authorization session.
+Deletes the current Telegram authorization session, including the server-side Telegram session associated with the current authorization cookie.
 
-Possible responses: `204 No Content`.
+Possible responses: `204 No Content`, `404 Not Found`, `500 Internal Server Error`.
 
 ### Get current Telegram authorization state
 
@@ -158,12 +159,12 @@ Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.
 
 `GET /api/v1/search`
 
-Searches public Telegram channels by one or more hashtags.
+Searches public Telegram channels by one or more hashtags. Authentication is required.
 
 Query parameters:
 
 * `hashtag` — one or more hashtags to search for; required.
-* `blacklist` — optional list of hashtags to exclude.
+* `blacklist` — optional list of channels to exclude.
 * `from` — optional start date.
 * `to` — optional end date.
 * `media` — optional list of media types to filter by: `photo`, `image`, `video`, `audio`, `voice`, `document`.
@@ -173,24 +174,24 @@ Query parameters:
 
 Returns an array of matching messages, including channel information, message text, views, forwarding information, and media metadata. Media and profile photos are referenced by UUIDs and can be retrieved using the corresponding endpoints.
 
-Possible responses: `200 OK`, `400 Bad Request`, `500 Internal Server Error`.
+Possible responses: `200 OK`, `400 Bad Request`, `401 Unauthorized`, `500 Internal Server Error`.
 
 ### Get media file
 
 `GET /api/v1/media/{id}`
 
-Returns the media file identified by `id`, where `id` is a UUID returned in the `mediaId` field of a search result.
+Returns the media file identified by `id`, where `id` is a UUID returned in the `mediaId` field of a search result. Authentication is required.
 
 The response contains the raw media data with an appropriate `Content-Type`, when known. If the media type cannot be determined, `application/octet-stream` is used.
 
-Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.
+Possible responses: `200 OK`, `401 Unauthorized`, `404 Not Found`, `500 Internal Server Error`.
 
 ### Get profile photo
 
 `GET /api/v1/media/profile/{id}`
 
-Returns the profile photo identified by `id`, where `id` is a UUID returned in the `profilePhotoId` field of a search result.
+Returns the profile photo identified by `id`, where `id` is a UUID returned in the `profilePhotoId` field of a search result. Authentication is required.
 
 The response contains the raw image data with an appropriate `Content-Type`, when known. If the image type cannot be determined, `application/octet-stream` is used.
 
-Possible responses: `200 OK`, `404 Not Found`, `500 Internal Server Error`.
+Possible responses: `200 OK`, `401 Unauthorized`, `404 Not Found`, `500 Internal Server Error`.

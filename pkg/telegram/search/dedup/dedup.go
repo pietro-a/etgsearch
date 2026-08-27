@@ -171,6 +171,9 @@ func (d dedupMsg) messages() []*msg.Message {
 	return dstList
 }
 
+// DedupMessages removes duplicate and forwarded messages from the supplied list.
+// When possible, forwarded messages are associated with their original message
+// as forwarders.
 func DedupMessages(srcList []*msg.Message) []*msg.Message {
 	dedup := initDedupMsg(srcList)
 

@@ -6,10 +6,13 @@ import (
 	"github.com/pietro-a/etgsearch/internal/msg"
 )
 
+// BlacklistFilter excludes messages originating from blacklisted channels and
+// removes blacklisted forwarders from otherwise accepted messages.
 type BlacklistFilter struct {
 	blacklist map[int64]struct{}
 }
 
+// NewBlacklistFilter creates a filter that excludes the specified channels.
 func NewBlacklistFilter(blacklist []string, channels map[int64]*msg.Peer) *BlacklistFilter {
 	res := &BlacklistFilter{}
 
@@ -29,6 +32,7 @@ func NewBlacklistFilter(blacklist []string, channels map[int64]*msg.Peer) *Black
 	return res
 }
 
+// Filter returns the message if it passes the blacklist filter, or nil otherwise.
 func (f *BlacklistFilter) Filter(m *msg.Message) *msg.Message {
 	if _, blocked := f.blacklist[m.ChannelID]; blocked {
 		return nil

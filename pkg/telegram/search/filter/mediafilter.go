@@ -4,11 +4,13 @@ import (
 	"github.com/pietro-a/etgsearch/internal/msg"
 )
 
+// MediaFilter includes or excludes messages according to their media type.
 type MediaFilter struct {
 	mediaFilter map[msg.MediaType]struct{}
 	include     bool
 }
 
+// NewMediaFilter creates a media filter for the specified media types.
 func NewMediaFilter(mediaFilter []msg.MediaType, include bool) *MediaFilter {
 	res := &MediaFilter{}
 
@@ -49,6 +51,7 @@ func (f *MediaFilter) filterExclude(m *msg.Message) *msg.Message {
 	return m
 }
 
+// Filter returns the message if its media type satisfies the filter, or nil otherwise.
 func (f *MediaFilter) Filter(m *msg.Message) *msg.Message {
 	if f.include {
 		return f.filterInclude(m)
