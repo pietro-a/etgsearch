@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/gotd/td/tg"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
 	"github.com/pietro-a/etgsearch/internal/msg"
 	"github.com/pietro-a/etgsearch/internal/msg/search/cursor"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type SearchPage struct {

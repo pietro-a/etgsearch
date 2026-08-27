@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/go-faster/errors"
 	"github.com/labstack/echo/v5"
 	"github.com/pietro-a/etgsearch/internal/api"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
 	"github.com/pietro-a/etgsearch/internal/msg"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/sort"
 )
@@ -217,11 +217,20 @@ func parseMsgList(msgList []*msg.Message) ([]api.Message, error) {
 func (srv *Server) Search(ctx *echo.Context, params api.SearchParams) error {
 	sessionCookie, err := ctx.Cookie(sessCookieName)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			return echo.NewHTTPError(http.StatusUnauthorized, etgerr.ErrAuthSessionNotFound.Error())
+		default:
+			return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		}
 	}
-	sessionID, err := uuid.Parse(sessionCookie.Value)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+	sessionHash := sessionCookie.Value
+	sessionID, ok := srv.sessionDB.GetSession(sessionHash)
+	if !ok {
+		if _, ok := srv.dataCache.GetSession(sessionHash); !ok {
+			deleteAuthCookie(ctx)
+		}
+		return echo.NewHTTPError(http.StatusUnauthorized, etgerr.ErrAuthSessionNotFound.Error())
 	}
 
 	searchData, err := searchDataFromParams(params)

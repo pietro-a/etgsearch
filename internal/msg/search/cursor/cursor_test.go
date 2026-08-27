@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/gotd/td/tg"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
 	"github.com/pietro-a/etgsearch/internal/testutil"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 func TestNewSearchCursor(t *testing.T) {

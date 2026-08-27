@@ -14,7 +14,7 @@ import (
 	"github.com/gotd/td/tg"
 	"github.com/gotd/td/tgerr"
 	"github.com/mdp/qrterminal/v3"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type loginAuth struct {

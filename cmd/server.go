@@ -10,9 +10,9 @@ import (
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/pietro-a/etgsearch/internal/api"
+	"github.com/pietro-a/etgsearch/internal/config"
 	"github.com/pietro-a/etgsearch/internal/server"
 	"github.com/pietro-a/etgsearch/oas"
-	"github.com/pietro-a/etgsearch/pkg/config"
 	"github.com/spf13/cobra"
 )
 

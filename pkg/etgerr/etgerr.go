@@ -3,10 +3,10 @@ package etgerr
 import "github.com/go-faster/errors"
 
 var (
-	ErrConfig                      = errors.New("configuration error")
 	ErrInvalidAppId                = errors.New("invalid app id")
 	ErrAppHashNotSet               = errors.New("app hash not set")
 	ErrAuthNotSet                  = errors.New("auth type not set")
+	ErrSessionDBNotSet             = errors.New("session database not set")
 	ErrInvalidPageSize             = errors.New("invalid page size")
 	ErrInvalidDateFormat           = errors.New("invalid date format")
 	ErrUnsupportedOutputFormat     = errors.New("unsupported output format")
@@ -19,4 +19,21 @@ var (
 	ErrInvalidMediaSize            = errors.New("invalid media size")
 	ErrMediaTooBig                 = errors.New("media too big to download")
 	ErrUnsupportedMediaType        = errors.New("unsupported media type")
+
+	ErrMethodNotImplemented  = errors.New("method not implemented")
+	ErrUnexpectedMsgListType = errors.New("unexpected messages list type")
+	ErrUnexpectedMessageType = errors.New("unexpected message type")
+	ErrUnexpectedPeerType    = errors.New("unexpected peer type")
+	ErrPeerNotFound          = errors.New("peer not found")
+	ErrNoAccessHash          = errors.New("access hash not set")
+	ErrUnsupportedAuthType   = errors.New("unsupported auth type")
+	ErrInvalidPhoneNumber    = errors.New("invalid phone number format")
+	ErrMediaNotFound         = errors.New("media not found")
+	ErrDBBucketNotFound      = errors.New("database bucket not found")
+	ErrAuthSessionNotFound   = errors.New("auth session not found")
+	ErrAuthSessionFailed     = errors.New("auth session failed")
+	ErrAuthSessionFinished   = errors.New("auth session finished")
+	ErrAuthIncorrectPassword = errors.New("incorrect password")
+	ErrAuthIncorrectState    = errors.New("incorrect auth state")
+	ErrInvalidSessionFile    = errors.New("invalid session file")
 )

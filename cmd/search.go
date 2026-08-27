@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
+	"github.com/pietro-a/etgsearch/internal/config"
 	"github.com/pietro-a/etgsearch/internal/msg"
-	"github.com/pietro-a/etgsearch/pkg/config"
+	"github.com/pietro-a/etgsearch/internal/render"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
-	"github.com/pietro-a/etgsearch/pkg/render"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search"
 	"github.com/pietro-a/etgsearch/pkg/telegram/search/sort"
 	"github.com/spf13/cobra"

@@ -2,28 +2,44 @@ package server
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/go-faster/errors"
-	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
 	"github.com/pietro-a/etgsearch/internal/api"
 	"github.com/pietro-a/etgsearch/internal/auth"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
-	"github.com/pietro-a/etgsearch/pkg/config"
+	"github.com/pietro-a/etgsearch/internal/config"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/pietro-a/etgsearch/pkg/telegram"
 )
 
+const authCookiePath = "/api"
+
+func getAuthCookie() *http.Cookie {
+	cfg := config.GetConfig()
+	return &http.Cookie{
+		Name:     sessCookieName,
+		Value:    "",
+		Path:     authCookiePath,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   cfg.Server.Secure,
+	}
+}
+
+func deleteAuthCookie(ctx *echo.Context) {
+	cookie := getAuthCookie()
+	cookie.Value = ""
+	cookie.MaxAge = -1
+	ctx.SetCookie(cookie)
+}
+
 func (srv *Server) GetAuthQR(ctx *echo.Context) error {
-	sessionID := uuid.New()
-
-	session := auth.NewAuthSession()
-
-	srv.authMu.Lock()
-	srv.sessions[sessionID] = session
-	srv.authMu.Unlock()
+	tgCtx, cancel := context.WithCancel(context.Background())
+	session := auth.NewAuthSession(cancel)
+	sessionID := session.GetID()
+	sessionHash := srv.dataCache.AddSession(session)
 
 	cfg := config.GetConfig()
 	cfg.Telegram.AuthType = auth.API
@@ -31,14 +47,6 @@ func (srv *Server) GetAuthQR(ctx *echo.Context) error {
 		Session: session,
 	}
 
-	d, err := time.ParseDuration(fmt.Sprintf("%vs", cfg.Server.AuthTimeout))
-	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, errors.Wrap(err, etgerr.ErrInvalidAuthTimeout.Error()).Error())
-	}
-	tgCtx, cancel := context.WithTimeout(
-		context.Background(),
-		time.Duration(d),
-	)
 	telegram := telegram.New(sessionID.String(), tgCtx, ctx.Logger())
 
 	go func() {
@@ -46,6 +54,14 @@ func (srv *Server) GetAuthQR(ctx *echo.Context) error {
 
 		if err := telegram.Auth(opts); err != nil {
 			session.Fail(err)
+			srv.sessionStore.Delete(session.GetID())
+			srv.dataCache.DeleteSession(sessionHash)
+			return
+		}
+
+		if session.GetState() == auth.AuthAuthorized {
+			srv.sessionDB.StoreSession(sessionHash, session.GetID())
+			srv.dataCache.DeleteSession(sessionHash)
 		}
 	}()
 
@@ -55,17 +71,14 @@ func (srv *Server) GetAuthQR(ctx *echo.Context) error {
 		res := &api.AuthUrl{
 			Url: session.GetQR(),
 		}
-		ctx.SetCookie(&http.Cookie{
-			Name:     sessCookieName,
-			Value:    sessionID.String(),
-			HttpOnly: true,
-			SameSite: http.SameSiteLaxMode,
-			Secure:   cfg.Server.Secure,
-		})
+		cookie := getAuthCookie()
+		cookie.Value = sessionHash
+		cookie.Expires = time.Now().AddDate(100, 0, 0)
+		ctx.SetCookie(cookie)
 		return ctx.JSON(http.StatusAccepted, res)
 	case auth.AuthPassword:
 		// It shouldn't happen
-		return echo.NewHTTPError(http.StatusInternalServerError, errors.Wrap(err, etgerr.ErrAuthSessionFailed.Error()).Error())
+		return echo.NewHTTPError(http.StatusInternalServerError, etgerr.ErrAuthSessionFailed.Error())
 	case auth.AuthAuthorized:
 		res := &api.AuthState{
 			State: session.GetState().String(),
@@ -76,27 +89,31 @@ func (srv *Server) GetAuthQR(ctx *echo.Context) error {
 	}
 
 	// It shouldn't happen
-	return echo.NewHTTPError(http.StatusInternalServerError, errors.Wrap(err, etgerr.ErrAuthSessionFailed.Error()).Error())
+	return echo.NewHTTPError(http.StatusInternalServerError, etgerr.ErrAuthSessionFailed.Error())
 }
 
 func (srv *Server) SubmitAuthPassword(ctx *echo.Context, params api.SubmitAuthPasswordParams) error {
 	sessionCookie, err := ctx.Cookie(sessCookieName)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrAuthSessionNotFound.Error())
+		default:
+			return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		}
 	}
-	sessionID, err := uuid.Parse(sessionCookie.Value)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
-	}
+	sessionHash := sessionCookie.Value
 
-	srv.authMu.Lock()
-	session, ok := srv.sessions[sessionID]
-	srv.authMu.Unlock()
+	session, ok := srv.dataCache.GetSession(sessionHash)
 	if !ok {
+		if _, ok := srv.sessionDB.GetSession(sessionHash); !ok {
+			deleteAuthCookie(ctx)
+		}
 		return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrAuthSessionNotFound.Error())
 	}
 
 	if session.GetState() != auth.AuthPassword {
+		deleteAuthCookie(ctx)
 		return echo.NewHTTPError(http.StatusInternalServerError, etgerr.ErrAuthIncorrectState.Error())
 	}
 
@@ -118,38 +135,47 @@ func (srv *Server) SubmitAuthPassword(ctx *echo.Context, params api.SubmitAuthPa
 		State: session.GetState().String(),
 	}
 
-	srv.authMu.Lock()
-	delete(srv.sessions, sessionID)
-	srv.authMu.Unlock()
-
 	return ctx.JSON(http.StatusOK, res)
 }
 
 func (srv *Server) DeleteAuth(ctx *echo.Context) error {
-	ctx.SetCookie(&http.Cookie{
-		Name:    sessCookieName,
-		Value:   "",
-		Expires: time.Unix(0, 0),
-		MaxAge:  -1,
-	})
+	sessionCookie, err := ctx.Cookie(sessCookieName)
+	if err != nil {
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrAuthSessionNotFound.Error())
+		default:
+			return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		}
+	}
+	sessionHash := sessionCookie.Value
 
+	if sessionID, ok := srv.sessionDB.GetSession(sessionHash); ok {
+		srv.sessionDB.DeleteSession(sessionHash)
+		srv.sessionStore.Delete(sessionID)
+	}
+
+	deleteAuthCookie(ctx)
 	return ctx.NoContent(http.StatusNoContent)
 }
 
 func (srv *Server) GetAuthState(ctx *echo.Context) error {
 	sessionCookie, err := ctx.Cookie(sessCookieName)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrAuthSessionNotFound.Error())
+		default:
+			return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+		}
 	}
-	sessionID, err := uuid.Parse(sessionCookie.Value)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
-	}
+	sessionHash := sessionCookie.Value
 
-	srv.authMu.Lock()
-	session, ok := srv.sessions[sessionID]
-	srv.authMu.Unlock()
+	session, ok := srv.dataCache.GetSession(sessionHash)
 	if !ok {
+		if _, ok := srv.sessionDB.GetSession(sessionHash); !ok {
+			deleteAuthCookie(ctx)
+		}
 		return echo.NewHTTPError(http.StatusNotFound, etgerr.ErrAuthSessionNotFound.Error())
 	}
 

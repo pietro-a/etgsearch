@@ -11,9 +11,8 @@ import (
 	"github.com/gotd/td/telegram"
 	"github.com/gotd/td/tg"
 	"github.com/pietro-a/etgsearch/internal/auth"
-	"github.com/pietro-a/etgsearch/pkg/config"
+	"github.com/pietro-a/etgsearch/internal/config"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
-	tgconfig "github.com/pietro-a/etgsearch/pkg/telegram/config"
 )
 
 const (
@@ -41,7 +40,7 @@ func New(sessionName string, ctx context.Context, logger *slog.Logger) *Telegram
 		UpdateHandler: c.dispatcher,
 	}
 
-	if sessionPath, err := tgconfig.SessionPath(); err == nil {
+	if sessionPath, err := config.SessionPath(); err == nil {
 		if sessionName == "" {
 			sessionName = DefaultSessionName
 		}

@@ -12,18 +12,21 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/pietro-a/etgsearch/internal/auth"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
+	"github.com/pietro-a/humanize/bytesize"
+	"github.com/pietro-a/humanize/duration"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 )
 
 const (
-	ConfigDirName = "etgsearch"
+	ConfigDirName  = "etgsearch"
+	sessionDirName = "session"
+	sessionDBName  = "session.db"
 
-	DefaultMediaCacheTTL = 90 * 60
-	DefaultMaxMediaSize  = 20 * 1024 * 1024
-
+	DefaultMediaTTL     = "1h30m"
+	DefaultMediaSize    = "20MiB"
+	DefaultAuthTimeout  = "1h"
 	DefaultServerSecure = false
-	DefaultAuthTimeout  = 60 * 60
 )
 
 var (
@@ -37,11 +40,11 @@ type ConfigTelegram struct {
 }
 
 type ConfigServer struct {
-	AddrPort      netip.AddrPort `mapstructure:"addr"`
-	Secure        bool           `mapstructure:"secure"`
-	MediaCacheTTL uint           `mapstructure:"media-cache-ttl"`
-	MaxMediaSize  uint64         `mapstructure:"max-media-size"`
-	AuthTimeout   uint           `mapstructure:"auth-timeout"`
+	AddrPort      netip.AddrPort    `mapstructure:"addr"`
+	Secure        bool              `mapstructure:"secure"`
+	MediaCacheTTL duration.Duration `mapstructure:"media-cache-ttl"`
+	MaxMediaSize  bytesize.ByteSize `mapstructure:"max-media-size"`
+	AuthTimeout   duration.Duration `mapstructure:"auth-timeout"`
 }
 
 type ConfigETG struct {
@@ -69,6 +72,31 @@ func ConfigPath() (string, error) {
 	return cfgPath, nil
 }
 
+func SessionPath() (string, error) {
+	cfgPath, err := ConfigPath()
+	if err != nil {
+		return "", err
+	}
+
+	sessionPath := filepath.Join(cfgPath, sessionDirName)
+	if err := os.MkdirAll(sessionPath, 0700); err != nil {
+		return "", err
+	}
+
+	return sessionPath, nil
+}
+
+func SessionDBPath() (string, error) {
+	cfgPath, err := ConfigPath()
+	if err != nil {
+		return "", err
+	}
+
+	sessionDBPath := filepath.Join(cfgPath, sessionDBName)
+
+	return sessionDBPath, nil
+}
+
 func authDecodeHook(from reflect.Type, to reflect.Type, data any) (any, error) {
 	if from.Kind() != reflect.String {
 		return data, nil
@@ -93,16 +121,33 @@ func addrDecodeHook(from reflect.Type, to reflect.Type, data any) (any, error) {
 	return netip.ParseAddrPort(data.(string))
 }
 
-func setupDefaults(v *viper.Viper) {
+func setupDefaults(v *viper.Viper) error {
 	v.SetDefault("telegram.app-id", 0)
 	v.SetDefault("telegram.app-hash", "")
 	v.SetDefault("telegram.auth-type", auth.QR)
 
 	v.SetDefault("server.addr", DefaultAddrPort)
 	v.SetDefault("server.secure", DefaultServerSecure)
-	v.SetDefault("server.media-cache-ttl", DefaultMediaCacheTTL)
-	v.SetDefault("server.max-media-size", DefaultMaxMediaSize)
-	v.SetDefault("server.auth-timeout", DefaultAuthTimeout)
+
+	mediaTTL, err := duration.New(DefaultMediaTTL)
+	if err != nil {
+		return err
+	}
+	v.SetDefault("server.media-cache-ttl", mediaTTL)
+
+	mediaSize, err := bytesize.New(DefaultMediaSize)
+	if err != nil {
+		return err
+	}
+	v.SetDefault("server.max-media-size", mediaSize)
+
+	authTimeout, err := duration.New(DefaultAuthTimeout)
+	if err != nil {
+		return err
+	}
+	v.SetDefault("server.auth-timeout", authTimeout)
+
+	return nil
 }
 
 func setupEnv(v *viper.Viper) {
@@ -164,7 +209,11 @@ func LoadConfig(flags *pflag.FlagSet) error {
 
 	v := viper.New()
 
-	setupDefaults(v)
+	if err := setupDefaults(v); err != nil {
+		initErr = err
+		return err
+	}
+
 	setupEnv(v)
 
 	if err := setupCfgFile(v, flags); err != nil {
@@ -196,6 +245,8 @@ func LoadConfig(flags *pflag.FlagSet) error {
 			mapstructure.ComposeDecodeHookFunc(
 				authDecodeHook,
 				addrDecodeHook,
+				duration.DurationDecodeHook,
+				bytesize.ByteSizeDecodeHook,
 			),
 		),
 	); err != nil {

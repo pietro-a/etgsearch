@@ -3,7 +3,7 @@ package auth
 import (
 	"strings"
 
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type AuthType int

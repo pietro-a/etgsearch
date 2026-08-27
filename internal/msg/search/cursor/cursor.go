@@ -5,7 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/gotd/td/tg"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type SearchCursor struct {

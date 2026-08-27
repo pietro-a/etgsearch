@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/pietro-a/etgsearch/pkg/config"
-	"github.com/pietro-a/etgsearch/pkg/version"
+	"github.com/pietro-a/etgsearch/internal/config"
+	"github.com/pietro-a/etgsearch/internal/version"
 	"github.com/spf13/cobra"
 )
 

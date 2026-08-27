@@ -4,7 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/google/uuid"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type AuthState int
@@ -40,10 +41,12 @@ type passwordRequest struct {
 }
 
 type AuthSession struct {
-	mu    sync.Mutex
-	state AuthState
-	err   error
-	qr    string
+	id     uuid.UUID
+	mu     sync.Mutex
+	Cancel context.CancelFunc
+	state  AuthState
+	err    error
+	qr     string
 
 	ready     chan struct{}
 	readyOnce sync.Once
@@ -54,8 +57,11 @@ type AuthSession struct {
 	passwordCh chan passwordRequest
 }
 
-func NewAuthSession() *AuthSession {
+func NewAuthSession(cancel context.CancelFunc) *AuthSession {
+	id := uuid.New()
 	return &AuthSession{
+		id:         id,
+		Cancel:     cancel,
 		ready:      make(chan struct{}),
 		done:       make(chan struct{}),
 		passwordCh: make(chan passwordRequest, 1),
@@ -90,6 +96,10 @@ func (s *AuthSession) Fail(err error) {
 
 	s.notifyReady()
 	s.notifyDone()
+}
+
+func (s *AuthSession) GetID() uuid.UUID {
+	return s.id
 }
 
 func (s *AuthSession) GetState() AuthState {

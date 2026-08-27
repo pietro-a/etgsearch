@@ -8,8 +8,8 @@ import (
 
 	"github.com/gotd/td/telegram/downloader"
 	"github.com/gotd/td/tg"
+	"github.com/pietro-a/etgsearch/internal/config"
 	"github.com/pietro-a/etgsearch/internal/msg"
-	"github.com/pietro-a/etgsearch/pkg/config"
 	"github.com/pietro-a/etgsearch/pkg/etgerr"
 	"github.com/pietro-a/etgsearch/pkg/telegram"
 )
@@ -97,7 +97,7 @@ func DownloadMedia(media msg.Media, sessionName string, logger *slog.Logger) (*m
 	switch {
 	case media.Size == nil:
 		return nil, etgerr.ErrInvalidMediaSize
-	case *media.Size > int64(cfg.Server.MaxMediaSize):
+	case *media.Size > cfg.Server.MaxMediaSize.Bytes():
 		return nil, etgerr.ErrMediaTooBig
 	}
 
@@ -207,7 +207,7 @@ func downloadProfilePhoto(ctx context.Context, api telegramFileAPI, peer msg.Pee
 	var buf bytes.Buffer
 	out := &limitedWriter{
 		w:     &buf,
-		limit: int64(cfg.Server.MaxMediaSize),
+		limit: cfg.Server.MaxMediaSize.Bytes(),
 	}
 	rawFileType, err := downloader.NewDownloader().
 		WithAllowCDN(true).

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 type MediaType string

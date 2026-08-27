@@ -1,8 +1,10 @@
 package cmd
 
 import (
-	"github.com/pietro-a/etgsearch/pkg/config"
-	"github.com/pietro-a/etgsearch/pkg/telegram/login"
+	"context"
+
+	"github.com/pietro-a/etgsearch/internal/config"
+	"github.com/pietro-a/etgsearch/pkg/telegram"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +17,10 @@ var loginCmd = &cobra.Command{
 		}
 
 		logger := newTextLogger()
-		login.Login(sessionName, logger)
+		tg := telegram.New(sessionName, context.Background(), logger)
+		if err := tg.Auth(nil); err != nil {
+			return err
+		}
 
 		return nil
 	},

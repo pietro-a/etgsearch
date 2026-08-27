@@ -13,9 +13,11 @@ require (
 	github.com/labstack/echo/v5 v5.3.1
 	github.com/mdp/qrterminal/v3 v3.2.1
 	github.com/oapi-codegen/runtime v1.7.0
+	github.com/pietro-a/humanize v0.1.2
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/spf13/viper v1.21.0
+	go.etcd.io/bbolt v1.5.0
 	golang.org/x/exp v0.0.0-20240404231335-c0f41cb1a7a0
 	golang.org/x/term v0.45.0
 )

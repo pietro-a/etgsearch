@@ -7,7 +7,7 @@ import (
 
 	"github.com/gotd/td/telegram/auth"
 	"github.com/gotd/td/tg"
-	"github.com/pietro-a/etgsearch/internal/etgerr"
+	"github.com/pietro-a/etgsearch/pkg/etgerr"
 )
 
 var rePhoneNumber = regexp.MustCompile(`^\+[[:digit:]]+$`)
